@@ -1,0 +1,36 @@
+{
+  "rules": [
+    {
+      "id": "trash",
+      "tool": "trashBins",
+      "title": "Trash",
+      "symbol": "trash.fill",
+      "description": "What you moved to the Trash on this Mac. Emptying it deletes it for good: it can’t be put back.",
+      "paths": [
+        "~/.Trash/*",
+        "~/.Trash/.[!.]*"
+      ],
+      "exclude": [
+        ".DS_Store"
+      ],
+      "removal": "erase",
+      "notes": "Never ticked to begin with. The Trash folder itself stays."
+    },
+    {
+      "id": "drive-trash",
+      "tool": "trashBins",
+      "title": "Trash on other drives",
+      "symbol": "externaldrive.fill",
+      "description": "What you moved to the Trash from other drives connected to this Mac, which stays on each drive. Emptying it deletes it for good: it can’t be put back.",
+      "paths": [
+        "/Volumes/*/.Trashes/$UID/*",
+        "/Volumes/*/.Trashes/$UID/.[!.]*"
+      ],
+      "exclude": [
+        ".DS_Store"
+      ],
+      "removal": "erase",
+      "notes": "Only your own Trash on each drive. The startup disk is reached through a link in /Volumes, which is never followed."
+    }
+  ]
+}

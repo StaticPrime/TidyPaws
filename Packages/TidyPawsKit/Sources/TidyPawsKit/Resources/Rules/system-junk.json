@@ -1,0 +1,457 @@
+{
+  "rules": [
+    {
+      "id": "user-caches",
+      "tool": "systemJunk",
+      "title": "App caches",
+      "symbol": "shippingbox.fill",
+      "description": "Copies apps keep of things they’ve already downloaded or worked out, so they open faster. Apps make them again when they need them, so removing them loses nothing, though an app may be a little slower the first time.",
+      "paths": [
+        "~/Library/Caches/*"
+      ],
+      "exclude": [
+        "com.apple.*",
+        "CloudKit",
+        "FamilyCircle",
+        "familycircled",
+        "GeoServices",
+        "SiriTTS",
+        "PassKit",
+        "Metadata",
+        "AMSDataMigratorTool",
+        "EnergyKit",
+        "GameKit",
+        "*.ShipIt",
+        "com.spotify.client",
+        "Google",
+        "Firefox",
+        "Mozilla",
+        "org.mozilla.*",
+        "BraveSoftware",
+        "com.brave.Browser*",
+        "Microsoft Edge",
+        "com.microsoft.edgemac*",
+        "com.google.Chrome*",
+        "Chromium",
+        "org.chromium.*",
+        "com.operasoftware.*",
+        "Arc",
+        "company.thebrowser.*",
+        "Vivaldi",
+        "com.vivaldi.*",
+        "Homebrew",
+        "pip",
+        "pip-tools",
+        "pypoetry",
+        "pnpm",
+        "Yarn",
+        "node-gyp",
+        "typescript",
+        "deno",
+        "ms-playwright*",
+        "Cypress",
+        "electron",
+        "electron-builder",
+        "go-build",
+        "golangci-lint",
+        "org.swift.swiftpm",
+        "org.carthage.CarthageKit",
+        "CocoaPods",
+        "JetBrains",
+        "lima",
+        "colima",
+        "vscode-*",
+        "swiftpm-*",
+        "dotslash",
+        "ReactNative",
+        "Docker Desktop",
+        "com.openai.*",
+        "com.anthropic.*",
+        "com.todesktop.230313mzl4w4u92",
+        "com.exafunction.windsurf"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "ownerFromName": true,
+      "notes": "Apple’s own caches (some are named without com.apple), browser caches (they need the browser closed) and developer tools’ caches (each has its own clean command) have rules of their own. Spotify keeps downloaded songs in its cache, and updaters’ leftovers (*.ShipIt) are another rule. AI apps’ caches are in AI Clutter."
+    },
+    {
+      "id": "container-caches",
+      "tool": "systemJunk",
+      "title": "Sandboxed apps’ caches",
+      "symbol": "shippingbox.fill",
+      "description": "Caches of apps macOS keeps in a container of their own, as it does most apps from the App Store. Like other apps’ caches, they’re made again when needed, and macOS itself removes them when it runs short of space. An app has to be closed before its caches go.",
+      "paths": [
+        "~/Library/Containers/*/Data/Library/Caches"
+      ],
+      "exclude": [
+        "com.apple.*",
+        "????????-????-????-????-????????????"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "ownerFromName": true,
+      "notes": "Each item is one container’s Caches folder, named after the app it belongs to: the container’s name is its bundle ID. Apple’s own containers are left alone, as with App caches, and so are the containers named with a UUID, which belong to extensions. From macOS 15, apps without Full Disk Access that look inside other apps’ containers get asked about, so without it TidyPaws doesn’t look and says so."
+    },
+    {
+      "id": "app-graphics-caches",
+      "tool": "systemJunk",
+      "title": "Caches macOS keeps for apps",
+      "symbol": "shippingbox.fill",
+      "description": "Graphics code macOS compiled for this Mac’s graphics chip, Spotlight’s notes and other caches it keeps for each app, in a folder of its own. They’re made again when the app next needs them. An app has to be closed before its caches go.",
+      "paths": [
+        "$CACHEDIR/*.*"
+      ],
+      "exclude": [
+        "com.apple.*",
+        "*.app",
+        "*.ShipIt"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "ownerFromName": true,
+      "notes": "$CACHEDIR is the cache folder macOS gives each account in /var/folders (getconf DARWIN_USER_CACHE_DIR). Only folders named with a dot, as bundle IDs are, are looked at: macOS’s own services keep theirs under plain names, and Apple’s apps under com.apple. Folders named after an app’s helper (com.example.App.helper.GPU) belong to the app. Some apps stage a whole copy of themselves here (*.app), which is left alone. Checked on macOS 27.2: mostly com.apple.metal shader caches and mds folders."
+    },
+    {
+      "id": "user-logs",
+      "tool": "systemJunk",
+      "title": "App logs",
+      "symbol": "doc.text.fill",
+      "description": "Records apps keep of what they did, for tracking down problems. Only logs nothing has written to for 30 days are offered; apps start new ones as they need them.",
+      "paths": [
+        "~/Library/Logs/*"
+      ],
+      "exclude": [
+        "DiagnosticReports",
+        "CoreSimulator",
+        "JetBrains",
+        "Claude"
+      ],
+      "scope": "contents",
+      "olderThanDays": 30,
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "notes": "Crash reports have their own rule; the Simulator’s and JetBrains editors’ logs belong with Developer Junk, and Claude’s with AI Clutter."
+    },
+    {
+      "id": "crash-reports",
+      "tool": "systemJunk",
+      "title": "Crash reports",
+      "symbol": "exclamationmark.triangle.fill",
+      "description": "Reports macOS writes when an app crashes or stops responding, kept in case you want to send one to the app’s developer. Only reports older than 30 days are offered.",
+      "paths": [
+        "~/Library/Logs/DiagnosticReports/*"
+      ],
+      "olderThanDays": 30,
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "notes": "Each report is one item, taken whole once it’s old; the Retired folder goes once all of it is."
+    },
+    {
+      "id": "broken-preferences",
+      "tool": "systemJunk",
+      "title": "Broken preferences",
+      "description": "Settings files that are damaged, so the app they belong to can’t read them and is already using its defaults. Removing them lets the app save its settings afresh. They go to the Trash, so they can be put back.",
+      "paths": [
+        "~/Library/Preferences/*.plist",
+        "~/Library/Preferences/ByHost/*.plist"
+      ],
+      "exclude": [
+        "com.apple.*",
+        ".GlobalPreferences*"
+      ],
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "trash",
+      "ownerFromName": true,
+      "condition": "brokenPropertyList",
+      "notes": "Only files TidyPaws can read and that don’t parse as a property list. macOS keeps some of its own preferences from other apps, which isn’t the same as broken, and looks after its own, so com.apple ones are left out.",
+      "symbol": "slider.horizontal.3"
+    },
+    {
+      "id": "broken-launch-agents",
+      "tool": "systemJunk",
+      "title": "Broken login items",
+      "description": "Instructions for starting a program when you log in, left behind after the program itself was removed. They can’t start anything, but macOS keeps trying. They go to the Trash, so they can be put back, and stop for good the next time you log in.",
+      "paths": [
+        "~/Library/LaunchAgents/*.plist"
+      ],
+      "regenerable": false,
+      "autoSelect": false,
+      "removal": "trash",
+      "condition": "missingProgram",
+      "notes": "Only agents whose Program (or first ProgramArguments) is a full path that’s gone. Agents that name no program, such as the empty ones Google leaves to keep its old updater away, and programs on a drive that isn’t connected, are left. Login items for everyone (/Library) come with the Login Items tool.",
+      "symbol": "power.circle.fill"
+    },
+    {
+      "id": "updater-leftovers",
+      "tool": "systemJunk",
+      "title": "Updaters’ leftovers",
+      "symbol": "arrow.down.app.fill",
+      "description": "Updates some apps downloaded and installed, and the files their updaters kept afterwards. The apps download the next update when it comes. Only what’s been untouched for a week is offered, so an update that’s under way is left.",
+      "paths": [
+        "~/Library/Caches/*.ShipIt"
+      ],
+      "olderThanDays": 7,
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "notes": "Squirrel, the updater many Electron apps use, keeps its downloads in ~/Library/Caches/<bundle ID>.ShipIt. App caches leaves these out."
+    },
+    {
+      "id": "chrome-cache",
+      "tool": "systemJunk",
+      "title": "Chrome’s cache",
+      "description": "Copies of pages, pictures and scripts Chrome saved so sites open faster. Removing them signs you out of nothing and loses no history, bookmarks or passwords; Chrome downloads what it needs again. Chrome has to be closed first.",
+      "paths": [
+        "~/Library/Caches/Google/Chrome/*"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "com.google.Chrome",
+      "notes": "Chromium-based browsers keep only caches here (the cache folder mirrors the profile folder in Application Support, which holds everything else). Each item is one profile. Checked on macOS 27.2 with Chrome 159.",
+      "symbol": "globe"
+    },
+    {
+      "id": "chromium-cache",
+      "tool": "systemJunk",
+      "title": "Chromium’s cache",
+      "description": "Copies of pages, pictures and scripts Chromium saved so sites open faster. Removing them signs you out of nothing and loses no history, bookmarks or passwords; Chromium downloads what it needs again. Chromium has to be closed first.",
+      "paths": [
+        "~/Library/Caches/Chromium/*"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "org.chromium.Chromium",
+      "notes": "Same layout as Chrome.",
+      "symbol": "globe"
+    },
+    {
+      "id": "brave-cache",
+      "tool": "systemJunk",
+      "title": "Brave’s cache",
+      "description": "Copies of pages, pictures and scripts Brave saved so sites open faster. Removing them signs you out of nothing and loses no history, bookmarks or passwords; Brave downloads what it needs again. Brave has to be closed first.",
+      "paths": [
+        "~/Library/Caches/BraveSoftware/Brave-Browser/*"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "com.brave.Browser",
+      "notes": "Same layout as Chrome, under BraveSoftware.",
+      "symbol": "globe"
+    },
+    {
+      "id": "edge-cache",
+      "tool": "systemJunk",
+      "title": "Edge’s cache",
+      "description": "Copies of pages, pictures and scripts Edge saved so sites open faster. Removing them signs you out of nothing and loses no history, bookmarks or passwords; Edge downloads what it needs again. Edge has to be closed first.",
+      "paths": [
+        "~/Library/Caches/Microsoft Edge/*"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "com.microsoft.edgemac",
+      "notes": "Same layout as Chrome.",
+      "symbol": "globe"
+    },
+    {
+      "id": "arc-cache",
+      "tool": "systemJunk",
+      "title": "Arc’s cache",
+      "description": "Copies of pages, pictures and scripts Arc saved so sites open faster. Removing them signs you out of nothing and loses no history, bookmarks or passwords; Arc downloads what it needs again. Arc has to be closed first.",
+      "paths": [
+        "~/Library/Caches/Arc/User Data/*"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "company.thebrowser.Browser",
+      "notes": "Arc keeps its Chromium profiles in Application Support/Arc/User Data, so its caches are under Caches/Arc/User Data.",
+      "symbol": "globe"
+    },
+    {
+      "id": "vivaldi-cache",
+      "tool": "systemJunk",
+      "title": "Vivaldi’s cache",
+      "description": "Copies of pages, pictures and scripts Vivaldi saved so sites open faster. Removing them signs you out of nothing and loses no history, bookmarks or passwords; Vivaldi downloads what it needs again. Vivaldi has to be closed first.",
+      "paths": [
+        "~/Library/Caches/Vivaldi/*"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "com.vivaldi.Vivaldi",
+      "notes": "Same layout as Chrome.",
+      "symbol": "globe"
+    },
+    {
+      "id": "opera-cache",
+      "tool": "systemJunk",
+      "title": "Opera’s cache",
+      "description": "Copies of pages, pictures and scripts Opera saved so sites open faster. Removing them signs you out of nothing and loses no history, bookmarks or passwords; Opera downloads what it needs again. Opera has to be closed first.",
+      "paths": [
+        "~/Library/Caches/com.operasoftware.Opera/*"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "com.operasoftware.Opera",
+      "notes": "Opera keeps one profile straight in its folder, so each item is one kind of cache (Cache, Code Cache).",
+      "symbol": "globe"
+    },
+    {
+      "id": "firefox-cache",
+      "tool": "systemJunk",
+      "title": "Firefox’s cache",
+      "description": "Copies of pages, pictures and scripts Firefox saved so sites open faster. Removing them signs you out of nothing and loses no history, bookmarks or passwords; Firefox downloads what it needs again. Firefox has to be closed first.",
+      "paths": [
+        "~/Library/Caches/Firefox/Profiles/*"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "org.mozilla.firefox",
+      "notes": "Firefox keeps only caches here (cache2, startupCache, thumbnails); each item is one profile. Its profiles themselves are in Application Support/Firefox and aren’t touched.",
+      "symbol": "globe"
+    },
+    {
+      "id": "safari-cache",
+      "tool": "systemJunk",
+      "title": "Safari’s cache",
+      "description": "Copies of pages, pictures and scripts Safari saved so sites open faster. Removing them signs you out of nothing and loses no history, bookmarks or passwords; Safari downloads what it needs again. Safari has to be closed first.",
+      "paths": [
+        "~/Library/Caches/com.apple.Safari"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "com.apple.Safari",
+      "notes": "What Safari ▸ Settings ▸ Advanced ▸ Show features for web developers, then Develop ▸ Empty Caches removes. macOS lets only apps with Full Disk Access look inside. History, Tab Groups and website data are elsewhere, in ~/Library/Safari and Safari’s container.",
+      "symbol": "safari"
+    },
+    {
+      "id": "ios-updates",
+      "tool": "systemJunk",
+      "title": "iPhone and iPad updates",
+      "symbol": "arrow.down.circle.fill",
+      "description": "Copies of iPhone, iPad and iPod software Finder downloaded to update or restore a device. Finder downloads the latest again when it needs one.",
+      "paths": [
+        "~/Library/iTunes/iPhone Software Updates/*.ipsw",
+        "~/Library/iTunes/iPad Software Updates/*.ipsw",
+        "~/Library/iTunes/iPod Software Updates/*.ipsw"
+      ],
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete"
+    },
+    {
+      "id": "ios-backups",
+      "tool": "systemJunk",
+      "title": "iPhone and iPad backups",
+      "symbol": "iphone",
+      "description": "Backups Finder made of an iPhone or iPad. One may be the only copy of what was on the device, unless it also backs up to iCloud, so make sure you don’t need it. They go to the Trash, and are never ticked to begin with.",
+      "paths": [
+        "~/Library/Application Support/MobileSync/Backup/*"
+      ],
+      "removal": "trash",
+      "nameFrom": {
+        "file": "Info.plist",
+        "key": "Device Name"
+      },
+      "notes": "Each backup is a folder named after the device’s identifier; its Info.plist names the device. Finder ▸ Manage Backups lists the same ones."
+    },
+    {
+      "id": "system-caches",
+      "tool": "systemJunk",
+      "title": "Caches for every account",
+      "symbol": "shippingbox.circle.fill",
+      "description": "Copies that apps and their helpers keep for everyone who uses this Mac, of things they already downloaded or worked out. They make them again when they need them. Removing them needs an administrator’s password, so they’re not ticked to begin with.",
+      "paths": [
+        "/Library/Caches/*"
+      ],
+      "exclude": [
+        "com.apple.*",
+        "ColorSync",
+        "Desktop Pictures"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "needsAdmin": true,
+      "removal": "delete",
+      "ownerFromName": true,
+      "notes": "Apple’s own caches here are left alone, as are ColorSync’s profiles and the desktop pictures macOS makes for the login window. Folders only root can open are emptied without being measured first."
+    },
+    {
+      "id": "system-logs",
+      "tool": "systemJunk",
+      "title": "Logs for every account",
+      "symbol": "doc.text.fill",
+      "description": "Records that apps’ installers and helpers keep for everyone who uses this Mac. Only logs nothing has written to for 30 days are offered. Removing them needs an administrator’s password, so they’re not ticked to begin with.",
+      "paths": [
+        "/Library/Logs/*"
+      ],
+      "exclude": [
+        "DiagnosticReports",
+        "CrashReporter"
+      ],
+      "scope": "contents",
+      "olderThanDays": 30,
+      "regenerable": true,
+      "needsAdmin": true,
+      "removal": "delete",
+      "notes": "Crash reports have their own rule. macOS’s own log (/var/db/diagnostics) is never offered: it’s on the never-touch list."
+    },
+    {
+      "id": "system-crash-reports",
+      "tool": "systemJunk",
+      "title": "Crash reports for every account",
+      "symbol": "exclamationmark.triangle.fill",
+      "description": "Reports macOS wrote when an app or part of macOS stopped unexpectedly, for any account. Only reports older than 30 days are offered. Removing them needs an administrator’s password, so they’re not ticked to begin with.",
+      "paths": [
+        "/Library/Logs/DiagnosticReports/*"
+      ],
+      "olderThanDays": 30,
+      "regenerable": true,
+      "needsAdmin": true,
+      "removal": "delete"
+    },
+    {
+      "id": "old-system-logs",
+      "tool": "systemJunk",
+      "title": "Old system logs",
+      "symbol": "archivebox.fill",
+      "description": "Older system logs macOS packed away when it started new ones, such as install.log.0.gz. macOS removes them itself in time. Only ones older than 30 days are offered, and removing them needs an administrator’s password.",
+      "paths": [
+        "/private/var/log/*.gz",
+        "/private/var/log/*.bz2",
+        "/private/var/log/asl/*.asl"
+      ],
+      "olderThanDays": 30,
+      "regenerable": true,
+      "needsAdmin": true,
+      "removal": "delete",
+      "notes": "Only archives and old ASL files: the logs macOS is writing to now stay."
+    }
+  ]
+}

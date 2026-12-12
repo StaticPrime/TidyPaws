@@ -1,0 +1,554 @@
+{
+  "rules": [
+    {
+      "id": "xcode-derived-data",
+      "tool": "developerJunk",
+      "title": "Xcode build files",
+      "symbol": "hammer.fill",
+      "description": "What Xcode made while building your projects: built apps, indexes and logs, one folder per project. Xcode builds them again the next time you build, which takes longer that once.",
+      "paths": [
+        "~/Library/Developer/Xcode/DerivedData/*"
+      ],
+      "exclude": [
+        "*.noindex",
+        "SDKExplicitPrecompiledModules"
+      ],
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "com.apple.dt.Xcode",
+      "owners": [
+        "com.apple.iphonesimulator"
+      ],
+      "notes": "Each project’s folder (its name and a hash) is one item. Xcode also keeps caches it shares between projects here, such as ModuleCache.noindex, SymbolCache.noindex and SDKExplicitPrecompiledModules: Xcode caches takes those."
+    },
+    {
+      "id": "xcode-caches",
+      "tool": "developerJunk",
+      "title": "Xcode caches",
+      "symbol": "shippingbox.fill",
+      "description": "Copies Xcode keeps of what it downloaded and worked out, such as documentation and compiled modules. Xcode makes them again when it needs them.",
+      "paths": [
+        "~/Library/Caches/com.apple.dt.Xcode",
+        "~/Library/Developer/Xcode/DerivedData/*.noindex",
+        "~/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "com.apple.dt.Xcode",
+      "notes": "The *.noindex folders and SDKExplicitPrecompiledModules in DerivedData are shared by every project, not one project’s build files."
+    },
+    {
+      "id": "device-support",
+      "tool": "developerJunk",
+      "title": "Old device support files",
+      "symbol": "iphone.gen3",
+      "description": "Files Xcode copied from iPhones, iPads, watches and other devices to debug apps on them, one folder per system version. Only versions no device has used for 90 days are offered; Xcode copies them again if you connect a device with that version.",
+      "paths": [
+        "~/Library/Developer/Xcode/iOS DeviceSupport/*",
+        "~/Library/Developer/Xcode/watchOS DeviceSupport/*",
+        "~/Library/Developer/Xcode/tvOS DeviceSupport/*",
+        "~/Library/Developer/Xcode/visionOS DeviceSupport/*",
+        "~/Library/Developer/Xcode/macOS DeviceSupport/*"
+      ],
+      "olderThanDays": 90,
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "com.apple.dt.Xcode"
+    },
+    {
+      "id": "xcode-archives",
+      "tool": "developerJunk",
+      "title": "Xcode archives",
+      "symbol": "archivebox.fill",
+      "description": "Builds of your apps you archived to send to the App Store or to testers. Each holds the symbols that turn crash reports from that build into something readable, so keep the ones for versions people still use. They go to the Trash, and are never ticked to begin with.",
+      "paths": [
+        "~/Library/Developer/Xcode/Archives/*/*.xcarchive"
+      ],
+      "removal": "trash",
+      "app": "com.apple.dt.Xcode"
+    },
+    {
+      "id": "simulator-caches",
+      "tool": "developerJunk",
+      "title": "Simulator caches",
+      "symbol": "ipad.and.iphone",
+      "description": "Copies the Simulator keeps of what it worked out for each kind of device and system version. It makes them again when you next start a simulator. The simulators and the apps on them are left alone.",
+      "paths": [
+        "~/Library/Developer/CoreSimulator/Caches"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "owners": [
+        "com.apple.iphonesimulator",
+        "com.apple.dt.Xcode"
+      ],
+      "notes": "Never CoreSimulator/Devices, which holds each simulator and its apps’ data."
+    },
+    {
+      "id": "simulator-logs",
+      "tool": "developerJunk",
+      "title": "Simulator logs",
+      "symbol": "doc.text.fill",
+      "description": "Records the Simulator kept of what each simulated device did. Only logs nothing has written to for a week are offered.",
+      "paths": [
+        "~/Library/Logs/CoreSimulator"
+      ],
+      "scope": "contents",
+      "olderThanDays": 7,
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "owners": [
+        "com.apple.iphonesimulator"
+      ]
+    },
+    {
+      "id": "simulator-runtimes",
+      "tool": "developerJunk",
+      "title": "Older simulator systems",
+      "symbol": "square.stack.3d.up.fill",
+      "description": "Older versions of iOS and Apple’s other systems that Xcode downloaded to run apps in the Simulator, often 8 GB or more each. The newest version of each is kept. They’re removed with Xcode’s own simctl, and Xcode ▸ Settings ▸ Components downloads one again if you need it, so none are ticked to begin with.",
+      "paths": [
+        "/Library/Developer/CoreSimulator/*"
+      ],
+      "regenerable": true,
+      "removal": "command",
+      "command": "simulator-runtimes",
+      "app": "com.apple.iphonesimulator",
+      "notes": "simctl runtime list says where each one is, how big it is and when it was last used. The newest version of each platform is never offered. Simulators that ran on a removed system show up in “Simulators whose system is gone” afterwards."
+    },
+    {
+      "id": "unavailable-simulators",
+      "tool": "developerJunk",
+      "title": "Simulators whose system is gone",
+      "symbol": "iphone.slash",
+      "description": "Simulated iPhones and other devices made for a system version that’s no longer on this Mac, so they can’t start. Each still holds the apps and files that were on it, which go with it. They’re removed with Xcode’s own simctl.",
+      "paths": [
+        "~/Library/Developer/CoreSimulator/Devices/*"
+      ],
+      "removal": "command",
+      "command": "unavailable-simulators",
+      "app": "com.apple.iphonesimulator",
+      "notes": "simctl list devices says which can’t start. Simulators that can are never offered, and TidyPaws never deletes anything in CoreSimulator/Devices itself."
+    },
+    {
+      "id": "jetbrains-caches",
+      "tool": "developerJunk",
+      "title": "JetBrains caches",
+      "symbol": "curlybraces",
+      "description": "Indexes and caches JetBrains editors such as IntelliJ IDEA, PyCharm and Android Studio keep for each version. They’re made again when the editor next opens a project, which can take a while for big ones, so they’re not ticked to begin with.",
+      "paths": [
+        "~/Library/Caches/JetBrains/*[0-9].[0-9]*",
+        "~/Library/Caches/Google/AndroidStudio*"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "removal": "delete",
+      "owners": [
+        "com.jetbrains.intellij",
+        "com.jetbrains.intellij.ce",
+        "com.jetbrains.pycharm",
+        "com.jetbrains.pycharm.ce",
+        "com.jetbrains.WebStorm",
+        "com.jetbrains.goland",
+        "com.jetbrains.CLion",
+        "com.jetbrains.rider",
+        "com.jetbrains.rubymine",
+        "com.jetbrains.PhpStorm",
+        "com.jetbrains.datagrip",
+        "com.jetbrains.dataspell",
+        "com.jetbrains.rustrover",
+        "com.jetbrains.fleet",
+        "com.jetbrains.AppCode",
+        "com.jetbrains.toolbox",
+        "com.google.android.studio"
+      ],
+      "notes": "One folder per product and version, such as IntelliJIdea2025.3. Settings live in Application Support and are never offered."
+    },
+    {
+      "id": "jetbrains-logs",
+      "tool": "developerJunk",
+      "title": "JetBrains logs",
+      "symbol": "doc.text.fill",
+      "description": "Records JetBrains editors kept of what they did, for tracking down problems. Only logs nothing has written to for 30 days are offered.",
+      "paths": [
+        "~/Library/Logs/JetBrains/*"
+      ],
+      "scope": "contents",
+      "olderThanDays": 30,
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete"
+    },
+    {
+      "id": "vscode-caches",
+      "tool": "developerJunk",
+      "title": "Visual Studio Code caches",
+      "symbol": "chevron.left.forwardslash.chevron.right",
+      "description": "Copies Visual Studio Code keeps of extensions it downloaded and of what it worked out, so it opens faster. It makes them again when it needs them. Your settings, extensions and unsaved work are left alone.",
+      "paths": [
+        "~/Library/Application Support/Code/Cache",
+        "~/Library/Application Support/Code/CachedData",
+        "~/Library/Application Support/Code/CachedExtensionVSIXs",
+        "~/Library/Application Support/Code/CachedProfilesData",
+        "~/Library/Application Support/Code/Code Cache",
+        "~/Library/Application Support/Code/GPUCache",
+        "~/Library/Application Support/Code/DawnCache",
+        "~/Library/Application Support/Code/DawnGraphiteCache",
+        "~/Library/Application Support/Code/DawnWebGPUCache",
+        "~/Library/Application Support/Code/GPUPersistentCache",
+        "~/Library/Application Support/Code/GraphiteDawnCache",
+        "~/Library/Application Support/Code/ShaderCache"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "com.microsoft.VSCode",
+      "notes": "Only the cache folders are named. Code/User holds settings and Backups holds unsaved work: neither is ever offered."
+    },
+    {
+      "id": "vscode-insiders-caches",
+      "tool": "developerJunk",
+      "title": "VS Code Insiders caches",
+      "symbol": "chevron.left.forwardslash.chevron.right",
+      "description": "Copies VS Code Insiders keeps of extensions it downloaded and of what it worked out, so it opens faster. It makes them again when it needs them. Your settings, extensions and unsaved work are left alone.",
+      "paths": [
+        "~/Library/Application Support/Code - Insiders/Cache",
+        "~/Library/Application Support/Code - Insiders/CachedData",
+        "~/Library/Application Support/Code - Insiders/CachedExtensionVSIXs",
+        "~/Library/Application Support/Code - Insiders/CachedProfilesData",
+        "~/Library/Application Support/Code - Insiders/Code Cache",
+        "~/Library/Application Support/Code - Insiders/GPUCache",
+        "~/Library/Application Support/Code - Insiders/DawnCache",
+        "~/Library/Application Support/Code - Insiders/DawnGraphiteCache",
+        "~/Library/Application Support/Code - Insiders/DawnWebGPUCache",
+        "~/Library/Application Support/Code - Insiders/GPUPersistentCache",
+        "~/Library/Application Support/Code - Insiders/GraphiteDawnCache",
+        "~/Library/Application Support/Code - Insiders/ShaderCache"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "com.microsoft.VSCodeInsiders",
+      "notes": "Only the cache folders are named. Code - Insiders/User holds settings and Backups holds unsaved work: neither is ever offered."
+    },
+    {
+      "id": "vscodium-caches",
+      "tool": "developerJunk",
+      "title": "VSCodium caches",
+      "symbol": "chevron.left.forwardslash.chevron.right",
+      "description": "Copies VSCodium keeps of extensions it downloaded and of what it worked out, so it opens faster. It makes them again when it needs them. Your settings, extensions and unsaved work are left alone.",
+      "paths": [
+        "~/Library/Application Support/VSCodium/Cache",
+        "~/Library/Application Support/VSCodium/CachedData",
+        "~/Library/Application Support/VSCodium/CachedExtensionVSIXs",
+        "~/Library/Application Support/VSCodium/CachedProfilesData",
+        "~/Library/Application Support/VSCodium/Code Cache",
+        "~/Library/Application Support/VSCodium/GPUCache",
+        "~/Library/Application Support/VSCodium/DawnCache",
+        "~/Library/Application Support/VSCodium/DawnGraphiteCache",
+        "~/Library/Application Support/VSCodium/DawnWebGPUCache",
+        "~/Library/Application Support/VSCodium/GPUPersistentCache",
+        "~/Library/Application Support/VSCodium/GraphiteDawnCache",
+        "~/Library/Application Support/VSCodium/ShaderCache"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "com.vscodium",
+      "notes": "Only the cache folders are named. VSCodium/User holds settings and Backups holds unsaved work: neither is ever offered."
+    },
+    {
+      "id": "editor-logs",
+      "tool": "developerJunk",
+      "title": "Editor logs",
+      "symbol": "doc.text.fill",
+      "description": "Records Visual Studio Code and editors built on it kept of what they did. Only logs nothing has written to for a week are offered.",
+      "paths": [
+        "~/Library/Application Support/Code/logs",
+        "~/Library/Application Support/Code - Insiders/logs",
+        "~/Library/Application Support/VSCodium/logs"
+      ],
+      "scope": "contents",
+      "olderThanDays": 7,
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete"
+    },
+    {
+      "id": "npm-cache",
+      "tool": "developerJunk",
+      "title": "npm cache",
+      "symbol": "shippingbox.fill",
+      "label": "npm",
+      "description": "Copies of the packages npm downloaded, kept so installing them again is quicker. npm downloads what a project needs again the next time it installs. This is what “npm cache clean” removes.",
+      "paths": [
+        "~/.npm/_cacache"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "notes": "~/.npm/_npx holds tools that npx runs, some of which may be running, such as MCP servers, so it isn’t offered."
+    },
+    {
+      "id": "javascript-caches",
+      "tool": "developerJunk",
+      "title": "JavaScript tool caches",
+      "symbol": "curlybraces.square.fill",
+      "description": "Packages and downloads that JavaScript tools such as Yarn, pnpm, Deno, Electron and React Native keep so they needn’t fetch them again. They fetch what they need again.",
+      "paths": [
+        "~/Library/Caches/Yarn",
+        "~/Library/Caches/pnpm",
+        "~/Library/Caches/node-gyp",
+        "~/Library/Caches/typescript",
+        "~/Library/Caches/deno",
+        "~/Library/Caches/electron",
+        "~/Library/Caches/electron-builder",
+        "~/Library/Caches/ReactNative"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "notes": "pnpm’s store (~/Library/pnpm/store) is linked into projects’ node_modules, so only pnpm store prune should clean it: it isn’t offered here."
+    },
+    {
+      "id": "pnpm-store-prune",
+      "tool": "developerJunk",
+      "title": "pnpm’s unused packages",
+      "symbol": "shippingbox.fill",
+      "description": "Packages in pnpm’s store that no project uses any more. Projects link to the store rather than keeping their own copies, so only pnpm can tell what’s still in use, and they’re removed with pnpm’s own pnpm store prune.",
+      "paths": [
+        "~/Library/pnpm/store/*"
+      ],
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "command",
+      "command": "pnpm-store-prune",
+      "notes": "TidyPaws counts the files in the store that no project links to, which are the ones pnpm store prune removes, and only the space they don’t share with clones in projects. pnpm runs with its update check off, and Corepack may not fetch pnpm to run it."
+    },
+    {
+      "id": "pip-cache",
+      "tool": "developerJunk",
+      "title": "Python package caches",
+      "symbol": "shippingbox.fill",
+      "description": "Copies of the Python packages pip downloaded and built, kept so installing them again is quicker. pip downloads them again when it needs them. This is what “pip cache purge” removes.",
+      "paths": [
+        "~/Library/Caches/pip",
+        "~/Library/Caches/pip-tools"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete"
+    },
+    {
+      "id": "poetry-cache",
+      "tool": "developerJunk",
+      "title": "Poetry caches",
+      "symbol": "shippingbox.fill",
+      "label": "Poetry",
+      "description": "Copies of the Python packages Poetry downloaded for your projects. It downloads them again when a project needs them. The environments Poetry made for your projects are left alone.",
+      "paths": [
+        "~/Library/Caches/pypoetry/cache",
+        "~/Library/Caches/pypoetry/artifacts"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "notes": "pypoetry/virtualenvs holds each project’s environment and is never offered."
+    },
+    {
+      "id": "cocoapods-cache",
+      "tool": "developerJunk",
+      "title": "CocoaPods cache",
+      "symbol": "shippingbox.fill",
+      "description": "Copies of the pods CocoaPods downloaded for your projects. It downloads them again the next time a project runs pod install. This is what “pod cache clean --all” removes.",
+      "paths": [
+        "~/Library/Caches/CocoaPods"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete"
+    },
+    {
+      "id": "carthage-cache",
+      "tool": "developerJunk",
+      "title": "Carthage cache",
+      "symbol": "shippingbox.fill",
+      "label": "Carthage",
+      "description": "Copies of the frameworks Carthage downloaded and built for your projects. It fetches them again when a project next needs them.",
+      "paths": [
+        "~/Library/Caches/org.carthage.CarthageKit"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete"
+    },
+    {
+      "id": "swift-package-cache",
+      "tool": "developerJunk",
+      "title": "Swift package cache",
+      "symbol": "swift",
+      "label": "Swift packages",
+      "description": "Copies of the Swift packages downloaded for your projects, shared by Xcode and the swift command. They’re downloaded again when a project next needs them. Your projects and the package versions they use are left alone. This is what “swift package purge-cache” removes.",
+      "paths": [
+        "~/Library/Caches/org.swift.swiftpm"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "owners": [
+        "com.apple.dt.Xcode"
+      ],
+      "notes": "~/Library/org.swift.swiftpm holds settings and package collections, and is never offered."
+    },
+    {
+      "id": "compiler-module-cache",
+      "tool": "developerJunk",
+      "title": "Swift and Clang module cache",
+      "symbol": "swift",
+      "label": "Module cache",
+      "description": "Compiled copies of the modules your code imports, which the Swift and Clang compilers make when they build outside Xcode, such as for Swift scripts and editors’ code completion. They’re made again on the next build.",
+      "paths": [
+        "$CACHEDIR/clang/ModuleCache"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "notes": "Xcode keeps its own in DerivedData (ModuleCache.noindex), offered with Xcode’s caches, and Swift packages keep theirs in each package’s .build folder."
+    },
+    {
+      "id": "cargo-cache",
+      "tool": "developerJunk",
+      "title": "Rust crates",
+      "symbol": "gearshape.2.fill",
+      "label": "Cargo",
+      "description": "Copies of the Rust crates Cargo downloaded, packed and unpacked, kept so building again is quicker. Cargo downloads what a project needs again the next time it builds.",
+      "paths": [
+        "~/.cargo/registry/cache",
+        "~/.cargo/registry/src",
+        "~/.cargo/git/checkouts"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "notes": "Never ~/.cargo/bin (installed tools), the registry index or git/db, which Cargo needs to find crates without downloading everything again."
+    },
+    {
+      "id": "go-build-cache",
+      "tool": "developerJunk",
+      "title": "Go build cache",
+      "symbol": "hammer.fill",
+      "label": "Go",
+      "description": "What Go worked out while building, kept so building again is quicker. Go works it out again. This is what “go clean -cache” removes. Go’s downloaded modules are kept, as only Go itself should remove them.",
+      "paths": [
+        "~/Library/Caches/go-build",
+        "~/Library/Caches/golangci-lint"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "notes": "The module cache (~/go/pkg/mod) is made read-only by Go, and is left for go clean -modcache."
+    },
+    {
+      "id": "go-module-cache",
+      "tool": "developerJunk",
+      "title": "Go modules",
+      "symbol": "shippingbox.fill",
+      "description": "The source code of every Go module your projects have used, which Go downloads once and keeps. Go makes these files read-only, so they’re removed with Go’s own go clean -modcache. They’re downloaded again the next time a project builds, so they’re not ticked to begin with.",
+      "paths": [
+        "~/go/pkg/mod"
+      ],
+      "regenerable": true,
+      "removal": "command",
+      "command": "go-module-cache",
+      "notes": "Go is asked where its module cache is (go env GOMODCACHE), with GOTOOLCHAIN=local and GOPROXY=off so that nothing is fetched to answer. Go’s build cache is offered by path, in “Go build cache”."
+    },
+    {
+      "id": "gradle-caches",
+      "tool": "developerJunk",
+      "title": "Gradle caches",
+      "symbol": "hammer.fill",
+      "label": "Gradle",
+      "description": "Libraries Gradle downloaded, and what it worked out while building Android and Java projects. Gradle fetches and works them out again, which takes a while for big projects, so they’re not ticked to begin with. Let any Gradle build finish first.",
+      "paths": [
+        "~/.gradle/caches/*"
+      ],
+      "exclude": [
+        "CACHEDIR.TAG"
+      ],
+      "regenerable": true,
+      "removal": "delete",
+      "owners": [
+        "com.google.android.studio",
+        "com.jetbrains.intellij",
+        "com.jetbrains.intellij.ce"
+      ],
+      "notes": "Gradle’s documentation says ~/.gradle/caches can go while no Gradle build is running. Gradle also removes what it hasn’t used for a month by itself."
+    },
+    {
+      "id": "test-browsers",
+      "tool": "developerJunk",
+      "title": "Browsers for testing",
+      "symbol": "globe",
+      "description": "Copies of Chrome, Firefox and other browsers that Playwright, Cypress and Puppeteer downloaded to run tests in. They download them again when you next install or run them, which can be a big download, so they’re not ticked to begin with.",
+      "paths": [
+        "~/Library/Caches/ms-playwright",
+        "~/Library/Caches/Cypress",
+        "~/.cache/puppeteer"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "removal": "delete"
+    },
+    {
+      "id": "homebrew-cleanup",
+      "tool": "developerJunk",
+      "title": "Homebrew’s old versions and downloads",
+      "symbol": "mug.fill",
+      "description": "Older versions of what you installed with Homebrew, kept after each upgrade, the versions of Ruby Homebrew ran on before, and the downloads it keeps after installing. They’re removed with Homebrew’s own brew cleanup, which keeps the versions in use and anything you pinned. Homebrew may first fetch its list of packages from formulae.brew.sh, as it does whenever you use it.",
+      "paths": [
+        "/opt/homebrew/Cellar/*/*",
+        "/opt/homebrew/Library/Homebrew/vendor/portable-ruby/*",
+        "~/Library/Caches/Homebrew/downloads/*"
+      ],
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "command",
+      "command": "homebrew-cleanup",
+      "notes": "Offered only when this account can change Homebrew. It runs with HOMEBREW_NO_ANALYTICS and HOMEBREW_NO_AUTO_UPDATE set, and TidyPaws measures what’s there itself rather than asking Homebrew, which would go online."
+    },
+    {
+      "id": "docker-build-cache",
+      "tool": "developerJunk",
+      "title": "Docker build cache",
+      "symbol": "cube.fill",
+      "description": "Layers Docker kept from building images, so later builds can reuse them. They’re inside Docker’s own disk, so they’re removed with Docker’s own docker builder prune, and are shown only while Docker is running. Images, containers and volumes can hold your work, so TidyPaws leaves those to Docker.",
+      "paths": [
+        "~/Library/Containers/com.docker.docker/Data/*"
+      ],
+      "regenerable": true,
+      "removal": "command",
+      "command": "docker-build-cache",
+      "notes": "Docker is asked through the socket of the Docker running on this Mac (Docker Desktop, OrbStack, Colima or Rancher Desktop), set as DOCKER_HOST, so a context that points at another computer is never used. docker system df counts the build cache that no build is using, which is what --all removes. The space is freed inside Docker’s disk, which Docker then hands back to macOS. docker system prune, image prune and volume prune aren’t offered, since images built here, stopped containers and volumes can hold work."
+    }
+  ]
+}

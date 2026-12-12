@@ -1,0 +1,168 @@
+{
+  "rules": [
+    {
+      "id": "ai-app-caches",
+      "tool": "aiClutter",
+      "title": "AI app caches",
+      "symbol": "shippingbox.fill",
+      "description": "Copies AI apps such as ChatGPT and Claude keep of what they already downloaded, so they open faster. They make them again when they need them. Your chats and sign-in are left alone.",
+      "paths": [
+        "~/Library/Caches/com.openai.*",
+        "~/Library/Caches/com.anthropic.*",
+        "~/Library/Caches/com.todesktop.230313mzl4w4u92",
+        "~/Library/Caches/com.exafunction.windsurf"
+      ],
+      "exclude": [
+        "*.ShipIt"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "ownerFromName": true,
+      "notes": "System Junk’s App caches leaves these names out, so each is offered once. Updaters’ leftovers (*.ShipIt) stay in System Junk."
+    },
+    {
+      "id": "claude-app-caches",
+      "tool": "aiClutter",
+      "title": "Claude caches",
+      "symbol": "sparkles",
+      "description": "Copies the Claude app keeps of pages, pictures and code it already loaded, so it opens faster. It makes them again when it needs them. Your chats, settings and sign-in are left alone.",
+      "paths": [
+        "~/Library/Application Support/Claude/Cache",
+        "~/Library/Application Support/Claude/Code Cache",
+        "~/Library/Application Support/Claude/GPUCache",
+        "~/Library/Application Support/Claude/DawnCache",
+        "~/Library/Application Support/Claude/DawnGraphiteCache",
+        "~/Library/Application Support/Claude/DawnWebGPUCache",
+        "~/Library/Application Support/Claude/GPUPersistentCache",
+        "~/Library/Application Support/Claude/GraphiteDawnCache",
+        "~/Library/Application Support/Claude/ShaderCache",
+        "~/Library/Application Support/Claude/Cache.noindex",
+        "~/Library/Application Support/Claude/Crashpad/completed"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "com.anthropic.claudefordesktop",
+      "notes": "Only the cache folders are named. Cache is a link to Cache.noindex, and links are never followed, so Cache.noindex is named too. vm_bundles and claude-code-vm are never offered here: they hold the workspace Claude’s tools run in."
+    },
+    {
+      "id": "cursor-caches",
+      "tool": "aiClutter",
+      "title": "Cursor caches",
+      "symbol": "sparkles",
+      "description": "Copies Cursor keeps of pages, pictures and code it already loaded, so it opens faster. It makes them again when it needs them. Your chats, settings and sign-in are left alone.",
+      "paths": [
+        "~/Library/Application Support/Cursor/Cache",
+        "~/Library/Application Support/Cursor/Code Cache",
+        "~/Library/Application Support/Cursor/GPUCache",
+        "~/Library/Application Support/Cursor/DawnCache",
+        "~/Library/Application Support/Cursor/DawnGraphiteCache",
+        "~/Library/Application Support/Cursor/DawnWebGPUCache",
+        "~/Library/Application Support/Cursor/GPUPersistentCache",
+        "~/Library/Application Support/Cursor/GraphiteDawnCache",
+        "~/Library/Application Support/Cursor/ShaderCache",
+        "~/Library/Application Support/Cursor/CachedData",
+        "~/Library/Application Support/Cursor/CachedExtensionVSIXs",
+        "~/Library/Application Support/Cursor/CachedProfilesData"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "com.todesktop.230313mzl4w4u92",
+      "notes": "Only the cache folders are named. Cursor/User holds chats, sign-in (globalStorage/state.vscdb), workspaceStorage and History: none of it is ever offered."
+    },
+    {
+      "id": "windsurf-caches",
+      "tool": "aiClutter",
+      "title": "Windsurf caches",
+      "symbol": "sparkles",
+      "description": "Copies Windsurf keeps of pages, pictures and code it already loaded, so it opens faster. It makes them again when it needs them. Your chats, settings and sign-in are left alone.",
+      "paths": [
+        "~/Library/Application Support/Windsurf/Cache",
+        "~/Library/Application Support/Windsurf/Code Cache",
+        "~/Library/Application Support/Windsurf/GPUCache",
+        "~/Library/Application Support/Windsurf/DawnCache",
+        "~/Library/Application Support/Windsurf/DawnGraphiteCache",
+        "~/Library/Application Support/Windsurf/DawnWebGPUCache",
+        "~/Library/Application Support/Windsurf/GPUPersistentCache",
+        "~/Library/Application Support/Windsurf/GraphiteDawnCache",
+        "~/Library/Application Support/Windsurf/ShaderCache",
+        "~/Library/Application Support/Windsurf/CachedData",
+        "~/Library/Application Support/Windsurf/CachedExtensionVSIXs",
+        "~/Library/Application Support/Windsurf/CachedProfilesData"
+      ],
+      "scope": "contents",
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "app": "com.exafunction.windsurf",
+      "notes": "Only the cache folders are named. Windsurf/User holds settings and chats: never offered."
+    },
+    {
+      "id": "ai-tool-logs",
+      "tool": "aiClutter",
+      "title": "AI tools’ logs",
+      "symbol": "doc.text.fill",
+      "description": "Debug logs, snapshots of your shell and pasted text that AI coding tools such as Claude Code, Codex and Copilot keep while they work. Only what nothing has written to for a week is offered. Your conversations, plans, settings and sign-in are left alone.",
+      "paths": [
+        "~/.claude/debug",
+        "~/.claude/shell-snapshots",
+        "~/.claude/paste-cache",
+        "~/.claude/cache",
+        "~/.claude/statsig",
+        "~/.claude/todos",
+        "~/.claude/logs",
+        "~/.codex/log",
+        "~/.copilot/logs",
+        "~/Library/Application Support/Cursor/logs",
+        "~/Library/Application Support/Windsurf/logs",
+        "~/Library/Logs/Claude"
+      ],
+      "scope": "contents",
+      "olderThanDays": 7,
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "delete",
+      "notes": "Claude Code keeps projects/, history.jsonl, file-history/, plans/ and settings: none is named. It also cleans up after cleanupPeriodDays. Codex’s logs_2.sqlite is a database it has open, so it isn’t named. Gemini CLI’s tmp/ holds chats, so it isn’t either."
+    },
+    {
+      "id": "local-models",
+      "tool": "aiClutter",
+      "title": "Local AI models",
+      "symbol": "cpu.fill",
+      "description": "AI models you downloaded to run on this Mac, often several gigabytes each. Remove only the ones you no longer use: downloading one again takes a while. They go to the Trash, and are never ticked to begin with.",
+      "paths": [
+        "~/.lmstudio/models/*/*",
+        "~/.cache/lm-studio/models/*/*",
+        "~/Library/Application Support/nomic.ai/GPT4All/*.gguf",
+        "~/.cache/whisper/*.pt",
+        "~/.diffusionbee/downloads/*",
+        "~/Library/Containers/com.liuliu.draw-things/Data/Documents/Models/*",
+        "~/.cache/huggingface/hub/models--*"
+      ],
+      "removal": "trash",
+      "owners": [
+        "ai.elementlabs.lmstudio",
+        "com.liuliu.draw-things"
+      ],
+      "notes": "Ollama’s models share files, so they have their own rule and are removed with ollama rm. Each Hugging Face model’s folder holds its own files, so it can go whole; ~/.cache/huggingface/token and the rest of the cache aren’t named. ~/.cache/lm-studio also holds chats, so only its models folder is named."
+    },
+    {
+      "id": "ollama-models",
+      "tool": "aiClutter",
+      "title": "Ollama models",
+      "symbol": "cpu.fill",
+      "description": "Models you downloaded with Ollama, often several gigabytes each. Models share files, so they’re removed with Ollama’s own ollama rm, which keeps whatever another model still uses, and Ollama has to be running for that. Downloading one again takes a while, so none is ticked to begin with.",
+      "paths": [
+        "~/.ollama/models/manifests/*/*/*/*"
+      ],
+      "removal": "command",
+      "command": "ollama-models",
+      "notes": "TidyPaws reads Ollama’s manifests to see which files each model has to itself, and counts only those. If any manifest can’t be read, no model is offered. ~/.ollama/id_ed25519 is Ollama’s key, and is never named."
+    }
+  ]
+}

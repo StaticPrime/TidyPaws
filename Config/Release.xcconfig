@@ -1,0 +1,9 @@
+// Settings for release builds (Tools/make-installer.sh, and the Release workflow on GitHub).
+//
+// The build is signed to run on this Mac only, and make-installer.sh signs it again with PuggleSoft's Developer ID.
+// The team below is in the code-signing requirements, so it must be the team of that Developer ID.
+
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = -
+TIDYPAWS_TEAM_ID = PNQZ3UU9R9
+DEVELOPMENT_TEAM = PNQZ3UU9R9

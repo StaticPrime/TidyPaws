@@ -1,0 +1,1100 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		545000000000000000000050 /* TidyPaws Helper.app in Embed Login Items */ = {isa = PBXBuildFile; fileRef = 545000000000000000000025 /* TidyPaws Helper.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		545000000000000000000051 /* com.pugglesoft.TidyPaws.Helper.plist in Copy Launch Agents */ = {isa = PBXBuildFile; fileRef = 545000000000000000000011 /* com.pugglesoft.TidyPaws.Helper.plist */; };
+		545000000000000000000052 /* UpdateInstaller.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = 545000000000000000000026 /* UpdateInstaller.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		545000000000000000000053 /* tidypaws in Embed Tools */ = {isa = PBXBuildFile; fileRef = 545000000000000000000027 /* tidypaws */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		545000000000000000000054 /* tidypaws-admin in Embed Tools */ = {isa = PBXBuildFile; fileRef = 545000000000000000000028 /* tidypaws-admin */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		545000000000000000000061 /* TidyPawsKit in Frameworks */ = {isa = PBXBuildFile; productRef = 545000000000000000000060 /* TidyPawsKit */; };
+		545000000000000000000063 /* PuggleUpdate in Frameworks */ = {isa = PBXBuildFile; productRef = 545000000000000000000062 /* PuggleUpdate */; };
+		545000000000000000000065 /* TidyPawsKit in Frameworks */ = {isa = PBXBuildFile; productRef = 545000000000000000000064 /* TidyPawsKit */; };
+		545000000000000000000067 /* PuggleUpdate in Frameworks */ = {isa = PBXBuildFile; productRef = 545000000000000000000066 /* PuggleUpdate */; };
+		545000000000000000000069 /* PuggleUpdate in Frameworks */ = {isa = PBXBuildFile; productRef = 545000000000000000000068 /* PuggleUpdate */; };
+		54500000000000000000006B /* TidyPawsKit in Frameworks */ = {isa = PBXBuildFile; productRef = 54500000000000000000006A /* TidyPawsKit */; };
+		54500000000000000000006D /* TidyPawsKit in Frameworks */ = {isa = PBXBuildFile; productRef = 54500000000000000000006C /* TidyPawsKit */; };
+		5450000000000000000000A8 /* TidyPawsKit in Frameworks */ = {isa = PBXBuildFile; productRef = 5450000000000000000000A7 /* TidyPawsKit */; };
+		5450000000000000000000A9 /* Imaging.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = 5450000000000000000000A2 /* Imaging.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5450000000000000000000B1 /* PuggleLink in Frameworks */ = {isa = PBXBuildFile; productRef = 5450000000000000000000B0 /* PuggleLink */; };
+		5450000000000000000000C3 /* LICENSE in Copy Licenses */ = {isa = PBXBuildFile; fileRef = 5450000000000000000000C0 /* LICENSE */; };
+		5450000000000000000000C4 /* LICENSING.md in Copy Licenses */ = {isa = PBXBuildFile; fileRef = 5450000000000000000000C1 /* LICENSING.md */; };
+		5450000000000000000000C5 /* LICENSES in Copy Licenses */ = {isa = PBXBuildFile; fileRef = 5450000000000000000000C2 /* LICENSES */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		545000000000000000000070 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 545000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 545000000000000000000021;
+			remoteInfo = TidyPawsHelper;
+		};
+		545000000000000000000072 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 545000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 545000000000000000000022;
+			remoteInfo = UpdateInstaller;
+		};
+		545000000000000000000074 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 545000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 545000000000000000000023;
+			remoteInfo = TidyPawsTool;
+		};
+		545000000000000000000076 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 545000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 545000000000000000000029;
+			remoteInfo = TidyPawsAdmin;
+		};
+		5450000000000000000000AB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 545000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5450000000000000000000A3;
+			remoteInfo = Imaging;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		545000000000000000000033 /* Embed Login Items */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Library/LoginItems";
+			dstSubfolderSpec = 16;
+			files = (
+				545000000000000000000050 /* TidyPaws Helper.app in Embed Login Items */,
+			);
+			name = "Embed Login Items";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		545000000000000000000034 /* Copy Launch Agents */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Library/LaunchAgents";
+			dstSubfolderSpec = 16;
+			files = (
+				545000000000000000000051 /* com.pugglesoft.TidyPaws.Helper.plist in Copy Launch Agents */,
+			);
+			name = "Copy Launch Agents";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		545000000000000000000035 /* Embed XPC Services */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/XPCServices";
+			dstSubfolderSpec = 16;
+			files = (
+				545000000000000000000052 /* UpdateInstaller.xpc in Embed XPC Services */,
+			);
+			name = "Embed XPC Services";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		545000000000000000000036 /* Embed Tools */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Helpers;
+			dstSubfolderSpec = 1;
+			files = (
+				545000000000000000000053 /* tidypaws in Embed Tools */,
+				545000000000000000000054 /* tidypaws-admin in Embed Tools */,
+			);
+			name = "Embed Tools";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5450000000000000000000AA /* Embed XPC Services */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/XPCServices";
+			dstSubfolderSpec = 16;
+			files = (
+				5450000000000000000000A9 /* Imaging.xpc in Embed XPC Services */,
+			);
+			name = "Embed XPC Services";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5450000000000000000000C6 /* Copy Licenses */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Licenses;
+			dstSubfolderSpec = 7;
+			files = (
+				5450000000000000000000C3 /* LICENSE in Copy Licenses */,
+				5450000000000000000000C4 /* LICENSING.md in Copy Licenses */,
+				5450000000000000000000C5 /* LICENSES in Copy Licenses */,
+			);
+			name = "Copy Licenses";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		54500000000000000000000F /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		545000000000000000000010 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		545000000000000000000011 /* com.pugglesoft.TidyPaws.Helper.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = com.pugglesoft.TidyPaws.Helper.plist; sourceTree = "<group>"; };
+		545000000000000000000024 /* TidyPaws.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TidyPaws.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		545000000000000000000025 /* TidyPaws Helper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "TidyPaws Helper.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		545000000000000000000026 /* UpdateInstaller.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = UpdateInstaller.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
+		545000000000000000000027 /* tidypaws */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = tidypaws; sourceTree = BUILT_PRODUCTS_DIR; };
+		545000000000000000000028 /* tidypaws-admin */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "tidypaws-admin"; sourceTree = BUILT_PRODUCTS_DIR; };
+		5450000000000000000000A2 /* Imaging.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = Imaging.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
+		5450000000000000000000C0 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
+		5450000000000000000000C1 /* LICENSING.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = LICENSING.md; sourceTree = "<group>"; };
+		5450000000000000000000C2 /* LICENSES */ = {isa = PBXFileReference; lastKnownFileType = folder; path = LICENSES; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		545000000000000000000012 /* Exceptions for "TidyPaws" folder in "TidyPaws" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 545000000000000000000020 /* TidyPaws */;
+		};
+		545000000000000000000013 /* Exceptions for "Helper" folder in "TidyPawsHelper" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 545000000000000000000021 /* TidyPawsHelper */;
+		};
+		545000000000000000000014 /* Exceptions for "UpdateInstaller" folder in "UpdateInstaller" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 545000000000000000000022 /* UpdateInstaller */;
+		};
+		545000000000000000000015 /* Exceptions for "CommandLine" folder in "TidyPawsTool" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 545000000000000000000023 /* TidyPawsTool */;
+		};
+		5450000000000000000000A1 /* Exceptions for "Imaging" folder in "Imaging" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 5450000000000000000000A3 /* Imaging */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		545000000000000000000007 /* TidyPaws */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				545000000000000000000012 /* Exceptions for "TidyPaws" folder in "TidyPaws" target */,
+			);
+			path = TidyPaws;
+			sourceTree = "<group>";
+		};
+		545000000000000000000008 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		545000000000000000000009 /* Helper */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				545000000000000000000013 /* Exceptions for "Helper" folder in "TidyPawsHelper" target */,
+			);
+			path = Helper;
+			sourceTree = "<group>";
+		};
+		54500000000000000000000A /* UpdateInstaller */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				545000000000000000000014 /* Exceptions for "UpdateInstaller" folder in "UpdateInstaller" target */,
+			);
+			path = UpdateInstaller;
+			sourceTree = "<group>";
+		};
+		54500000000000000000000B /* CommandLine */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				545000000000000000000015 /* Exceptions for "CommandLine" folder in "TidyPawsTool" target */,
+			);
+			path = CommandLine;
+			sourceTree = "<group>";
+		};
+		54500000000000000000000C /* AdminTool */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AdminTool;
+			sourceTree = "<group>";
+		};
+		5450000000000000000000A0 /* Imaging */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				5450000000000000000000A1 /* Exceptions for "Imaging" folder in "Imaging" target */,
+			);
+			path = Imaging;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		545000000000000000000031 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				545000000000000000000061 /* TidyPawsKit in Frameworks */,
+				545000000000000000000063 /* PuggleUpdate in Frameworks */,
+				5450000000000000000000B1 /* PuggleLink in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		545000000000000000000039 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				545000000000000000000065 /* TidyPawsKit in Frameworks */,
+				545000000000000000000067 /* PuggleUpdate in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		54500000000000000000003D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				545000000000000000000069 /* PuggleUpdate in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		545000000000000000000041 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				54500000000000000000006B /* TidyPawsKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		545000000000000000000044 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				54500000000000000000006D /* TidyPawsKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5450000000000000000000A5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5450000000000000000000A8 /* TidyPawsKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		545000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				545000000000000000000007 /* TidyPaws */,
+				545000000000000000000008 /* Shared */,
+				545000000000000000000009 /* Helper */,
+				54500000000000000000000A /* UpdateInstaller */,
+				5450000000000000000000A0 /* Imaging */,
+				54500000000000000000000B /* CommandLine */,
+				54500000000000000000000C /* AdminTool */,
+				545000000000000000000005 /* LaunchAgents */,
+				545000000000000000000004 /* Config */,
+				5450000000000000000000C0 /* LICENSE */,
+				5450000000000000000000C1 /* LICENSING.md */,
+				5450000000000000000000C2 /* LICENSES */,
+				545000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		545000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				545000000000000000000024 /* TidyPaws.app */,
+				545000000000000000000025 /* TidyPaws Helper.app */,
+				545000000000000000000026 /* UpdateInstaller.xpc */,
+				5450000000000000000000A2 /* Imaging.xpc */,
+				545000000000000000000027 /* tidypaws */,
+				545000000000000000000028 /* tidypaws-admin */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		545000000000000000000004 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				54500000000000000000000F /* Debug.xcconfig */,
+				545000000000000000000010 /* Release.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		545000000000000000000005 /* LaunchAgents */ = {
+			isa = PBXGroup;
+			children = (
+				545000000000000000000011 /* com.pugglesoft.TidyPaws.Helper.plist */,
+			);
+			path = LaunchAgents;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		545000000000000000000020 /* TidyPaws */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 545000000000000000000082 /* Build configuration list for PBXNativeTarget "TidyPaws" */;
+			buildPhases = (
+				545000000000000000000030 /* Sources */,
+				545000000000000000000031 /* Frameworks */,
+				545000000000000000000032 /* Resources */,
+				545000000000000000000033 /* Embed Login Items */,
+				545000000000000000000034 /* Copy Launch Agents */,
+				545000000000000000000035 /* Embed XPC Services */,
+				545000000000000000000036 /* Embed Tools */,
+				5450000000000000000000C6 /* Copy Licenses */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				545000000000000000000071 /* PBXTargetDependency */,
+				545000000000000000000073 /* PBXTargetDependency */,
+				545000000000000000000075 /* PBXTargetDependency */,
+				545000000000000000000077 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				545000000000000000000007 /* TidyPaws */,
+				545000000000000000000008 /* Shared */,
+			);
+			name = TidyPaws;
+			packageProductDependencies = (
+				545000000000000000000060 /* TidyPawsKit */,
+				545000000000000000000062 /* PuggleUpdate */,
+				5450000000000000000000B0 /* PuggleLink */,
+			);
+			productName = TidyPaws;
+			productReference = 545000000000000000000024 /* TidyPaws.app */;
+			productType = "com.apple.product-type.application";
+		};
+		545000000000000000000021 /* TidyPawsHelper */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 545000000000000000000085 /* Build configuration list for PBXNativeTarget "TidyPawsHelper" */;
+			buildPhases = (
+				545000000000000000000038 /* Sources */,
+				545000000000000000000039 /* Frameworks */,
+				54500000000000000000003A /* Resources */,
+				5450000000000000000000AA /* Embed XPC Services */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5450000000000000000000AC /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				545000000000000000000008 /* Shared */,
+				545000000000000000000009 /* Helper */,
+			);
+			name = TidyPawsHelper;
+			packageProductDependencies = (
+				545000000000000000000064 /* TidyPawsKit */,
+				545000000000000000000066 /* PuggleUpdate */,
+			);
+			productName = TidyPawsHelper;
+			productReference = 545000000000000000000025 /* TidyPaws Helper.app */;
+			productType = "com.apple.product-type.application";
+		};
+		545000000000000000000022 /* UpdateInstaller */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 545000000000000000000088 /* Build configuration list for PBXNativeTarget "UpdateInstaller" */;
+			buildPhases = (
+				54500000000000000000003C /* Sources */,
+				54500000000000000000003D /* Frameworks */,
+				54500000000000000000003E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				54500000000000000000000A /* UpdateInstaller */,
+			);
+			name = UpdateInstaller;
+			packageProductDependencies = (
+				545000000000000000000068 /* PuggleUpdate */,
+			);
+			productName = UpdateInstaller;
+			productReference = 545000000000000000000026 /* UpdateInstaller.xpc */;
+			productType = "com.apple.product-type.xpc-service";
+		};
+		545000000000000000000023 /* TidyPawsTool */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 54500000000000000000008B /* Build configuration list for PBXNativeTarget "TidyPawsTool" */;
+			buildPhases = (
+				545000000000000000000040 /* Sources */,
+				545000000000000000000041 /* Frameworks */,
+				545000000000000000000042 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				54500000000000000000000B /* CommandLine */,
+			);
+			name = TidyPawsTool;
+			packageProductDependencies = (
+				54500000000000000000006A /* TidyPawsKit */,
+			);
+			productName = TidyPawsTool;
+			productReference = 545000000000000000000027 /* tidypaws */;
+			productType = "com.apple.product-type.tool";
+		};
+		545000000000000000000029 /* TidyPawsAdmin */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 545000000000000000000091 /* Build configuration list for PBXNativeTarget "TidyPawsAdmin" */;
+			buildPhases = (
+				545000000000000000000043 /* Sources */,
+				545000000000000000000044 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				54500000000000000000000C /* AdminTool */,
+			);
+			name = TidyPawsAdmin;
+			packageProductDependencies = (
+				54500000000000000000006C /* TidyPawsKit */,
+			);
+			productName = TidyPawsAdmin;
+			productReference = 545000000000000000000028 /* tidypaws-admin */;
+			productType = "com.apple.product-type.tool";
+		};
+		5450000000000000000000A3 /* Imaging */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5450000000000000000000AD /* Build configuration list for PBXNativeTarget "Imaging" */;
+			buildPhases = (
+				5450000000000000000000A4 /* Sources */,
+				5450000000000000000000A5 /* Frameworks */,
+				5450000000000000000000A6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5450000000000000000000A0 /* Imaging */,
+			);
+			name = Imaging;
+			packageProductDependencies = (
+				5450000000000000000000A7 /* TidyPawsKit */,
+			);
+			productName = Imaging;
+			productReference = 5450000000000000000000A2 /* Imaging.xpc */;
+			productType = "com.apple.product-type.xpc-service";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		545000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2720;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					545000000000000000000020 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					545000000000000000000021 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					545000000000000000000022 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					545000000000000000000023 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					545000000000000000000029 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					5450000000000000000000A3 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+				};
+			};
+			buildConfigurationList = 54500000000000000000008E /* Build configuration list for PBXProject "TidyPaws" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 545000000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				545000000000000000000016 /* XCLocalSwiftPackageReference "Packages/TidyPawsKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 545000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				545000000000000000000020 /* TidyPaws */,
+				545000000000000000000021 /* TidyPawsHelper */,
+				545000000000000000000022 /* UpdateInstaller */,
+				5450000000000000000000A3 /* Imaging */,
+				545000000000000000000023 /* TidyPawsTool */,
+				545000000000000000000029 /* TidyPawsAdmin */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		545000000000000000000032 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		54500000000000000000003A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		54500000000000000000003E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		545000000000000000000042 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5450000000000000000000A6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		545000000000000000000030 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		545000000000000000000038 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		54500000000000000000003C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		545000000000000000000040 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		545000000000000000000043 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5450000000000000000000A4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		545000000000000000000071 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 545000000000000000000021 /* TidyPawsHelper */;
+			targetProxy = 545000000000000000000070 /* PBXContainerItemProxy */;
+		};
+		545000000000000000000073 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 545000000000000000000022 /* UpdateInstaller */;
+			targetProxy = 545000000000000000000072 /* PBXContainerItemProxy */;
+		};
+		545000000000000000000075 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 545000000000000000000023 /* TidyPawsTool */;
+			targetProxy = 545000000000000000000074 /* PBXContainerItemProxy */;
+		};
+		545000000000000000000077 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 545000000000000000000029 /* TidyPawsAdmin */;
+			targetProxy = 545000000000000000000076 /* PBXContainerItemProxy */;
+		};
+		5450000000000000000000AC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5450000000000000000000A3 /* Imaging */;
+			targetProxy = 5450000000000000000000AB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		545000000000000000000080 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TidyPaws/TidyPaws.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TidyPaws/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = TidyPaws;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 PuggleSoft. Released under the GNU General Public License v3.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pugglesoft.TidyPaws;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		545000000000000000000081 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TidyPaws/TidyPaws.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = TidyPaws/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = TidyPaws;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 PuggleSoft. Released under the GNU General Public License v3.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pugglesoft.TidyPaws;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		545000000000000000000083 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Helper/Helper.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Helper/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "TidyPaws Helper";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 PuggleSoft. Released under the GNU General Public License v3.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pugglesoft.TidyPaws.Helper;
+				PRODUCT_MODULE_NAME = TidyPawsHelper;
+				PRODUCT_NAME = "TidyPaws Helper";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		545000000000000000000084 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Helper/Helper.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Helper/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "TidyPaws Helper";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 PuggleSoft. Released under the GNU General Public License v3.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pugglesoft.TidyPaws.Helper;
+				PRODUCT_MODULE_NAME = TidyPawsHelper;
+				PRODUCT_NAME = "TidyPaws Helper";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		545000000000000000000086 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = UpdateInstaller/Info.plist;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pugglesoft.TidyPaws.UpdateInstaller;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		545000000000000000000087 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "";
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = UpdateInstaller/Info.plist;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pugglesoft.TidyPaws.UpdateInstaller;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		545000000000000000000089 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CommandLine/Info.plist;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 PuggleSoft. Released under the GNU General Public License v3.";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pugglesoft.TidyPaws.cli;
+				PRODUCT_MODULE_NAME = TidyPawsTool;
+				PRODUCT_NAME = tidypaws;
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		54500000000000000000008A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CommandLine/Info.plist;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 PuggleSoft. Released under the GNU General Public License v3.";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pugglesoft.TidyPaws.cli;
+				PRODUCT_MODULE_NAME = TidyPawsTool;
+				PRODUCT_NAME = tidypaws;
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		54500000000000000000008C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 54500000000000000000000F /* Debug.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		54500000000000000000008D /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 545000000000000000000010 /* Release.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		54500000000000000000008F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AdminTool/Info.plist;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 PuggleSoft. Released under the GNU General Public License v3.";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pugglesoft.TidyPaws.admin;
+				PRODUCT_MODULE_NAME = TidyPawsAdmin;
+				PRODUCT_NAME = "tidypaws-admin";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		545000000000000000000090 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AdminTool/Info.plist;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 PuggleSoft. Released under the GNU General Public License v3.";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pugglesoft.TidyPaws.admin;
+				PRODUCT_MODULE_NAME = TidyPawsAdmin;
+				PRODUCT_NAME = "tidypaws-admin";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		5450000000000000000000AE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Imaging/Imaging.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Imaging/Info.plist;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pugglesoft.TidyPaws.Imaging;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		5450000000000000000000AF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Imaging/Imaging.entitlements;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Imaging/Info.plist;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pugglesoft.TidyPaws.Imaging;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		545000000000000000000082 /* Build configuration list for PBXNativeTarget "TidyPaws" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				545000000000000000000080 /* Debug */,
+				545000000000000000000081 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		545000000000000000000085 /* Build configuration list for PBXNativeTarget "TidyPawsHelper" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				545000000000000000000083 /* Debug */,
+				545000000000000000000084 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		545000000000000000000088 /* Build configuration list for PBXNativeTarget "UpdateInstaller" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				545000000000000000000086 /* Debug */,
+				545000000000000000000087 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		54500000000000000000008B /* Build configuration list for PBXNativeTarget "TidyPawsTool" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				545000000000000000000089 /* Debug */,
+				54500000000000000000008A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		54500000000000000000008E /* Build configuration list for PBXProject "TidyPaws" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				54500000000000000000008C /* Debug */,
+				54500000000000000000008D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		545000000000000000000091 /* Build configuration list for PBXNativeTarget "TidyPawsAdmin" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				54500000000000000000008F /* Debug */,
+				545000000000000000000090 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5450000000000000000000AD /* Build configuration list for PBXNativeTarget "Imaging" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5450000000000000000000AE /* Debug */,
+				5450000000000000000000AF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		545000000000000000000016 /* XCLocalSwiftPackageReference "Packages/TidyPawsKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/TidyPawsKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		545000000000000000000060 /* TidyPawsKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TidyPawsKit;
+		};
+		545000000000000000000062 /* PuggleUpdate */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PuggleUpdate;
+		};
+		545000000000000000000064 /* TidyPawsKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TidyPawsKit;
+		};
+		545000000000000000000066 /* PuggleUpdate */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PuggleUpdate;
+		};
+		545000000000000000000068 /* PuggleUpdate */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PuggleUpdate;
+		};
+		54500000000000000000006A /* TidyPawsKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TidyPawsKit;
+		};
+		54500000000000000000006C /* TidyPawsKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TidyPawsKit;
+		};
+		5450000000000000000000A7 /* TidyPawsKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TidyPawsKit;
+		};
+		5450000000000000000000B0 /* PuggleLink */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PuggleLink;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 545000000000000000000001 /* Project object */;
+}

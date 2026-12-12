@@ -1,0 +1,12 @@
+#!/bin/sh
+# TidyPaws' installer runs this as root once it has put TidyPaws.app in /Applications. It closes any TidyPaws Helper left
+# running from the version before, for everyone logged in: macOS opens it again from the new one. On a first install
+# there's none, and the app sets the Helper up when it's first opened. It always ends well: TidyPaws is installed
+# whatever becomes of an old Helper.
+PATH=/bin:/sbin:/usr/bin:/usr/sbin
+export PATH
+
+if pkill -f "LoginItems/TidyPaws Helper.app/Contents/MacOS/TidyPaws Helper"; then
+    echo "TidyPaws postinstall: closed the Helper from the version before."
+fi
+exit 0

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>LSUIElement</key>
+	<true/>
+	<!-- Finder moves an app to the Trash when macOS won't let TidyPaws do it itself. -->
+	<key>NSAppleEventsUsageDescription</key>
+	<string>TidyPaws asks Finder to move an app you’re uninstalling to the Trash when macOS won’t let it do that itself.</string>
+	<key>TidyTeamID</key>
+	<string>$(TIDYPAWS_TEAM_ID)</string>
+	<!-- Where the Helper looks for new versions of TidyPaws. -->
+	<key>PuggleUpdateURL</key>
+	<string>https://github.com/StaticPrime/TidyPaws/releases/latest/download/update.json</string>
+</dict>
+</plist>

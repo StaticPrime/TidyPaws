@@ -1,0 +1,11 @@
+.DS_Store
+/build/
+.build/
+.swiftpm/
+DerivedData/
+*.xcresult
+xcuserdata/
+*.xcuserstate
+
+# This Mac's signing for debug builds (see Config/Debug.xcconfig)
+Config/Signing.xcconfig

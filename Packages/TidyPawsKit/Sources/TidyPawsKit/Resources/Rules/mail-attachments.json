@@ -1,0 +1,20 @@
+{
+  "rules": [
+    {
+      "id": "mail-downloads",
+      "tool": "mailAttachments",
+      "title": "Opened attachments",
+      "symbol": "paperclip",
+      "description": "Copies of attachments Mail saved when you opened or previewed them. The attachments themselves stay in your mail, and Mail saves a copy again when you next open one. Only copies untouched for 30 days are offered, and they go to the Trash in case you changed one.",
+      "paths": [
+        "~/Library/Containers/com.apple.mail/Data/Library/Mail Downloads/*/*",
+        "~/Library/Mail Downloads/*/*"
+      ],
+      "olderThanDays": 30,
+      "regenerable": true,
+      "autoSelect": true,
+      "removal": "trash",
+      "notes": "Each attachment is one item; Mail keeps one folder per message, and the empty folders stay for Mail to tidy. A copy someone edited and saved goes to the Trash with the rest, so it can be put back. Mail’s own store (Library/Mail) is never touched."
+    }
+  ]
+}

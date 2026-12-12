@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.pugglesoft.TidyPaws</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>tidypaws</string>
+			</array>
+		</dict>
+	</array>
+	<!-- Browser Tabs lists a browser's tabs and closes the ones chosen. -->
+	<key>NSAppleEventsUsageDescription</key>
+	<string>TidyPaws lists the tabs open in your browser, to show the pages open more than once, and closes only the ones you choose. It doesn’t read what’s on a page.</string>
+	<key>TidyTeamID</key>
+	<string>$(TIDYPAWS_TEAM_ID)</string>
+	<key>PuggleUpdateURL</key>
+	<string>https://github.com/StaticPrime/TidyPaws/releases/latest/download/update.json</string>
+</dict>
+</plist>

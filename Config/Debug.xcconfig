@@ -1,0 +1,15 @@
+// Settings for debug builds, the ones run from Xcode.
+//
+// TidyPaws' programs check each other's code signatures against the team that signs them, so a debug build has to be
+// signed by a team. Put these lines, with your team's ID, in Config/Signing.xcconfig, which Git ignores:
+//
+//     DEVELOPMENT_TEAM = ABCDE12345
+//     CODE_SIGN_IDENTITY = Apple Development
+
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = Apple Development
+
+// The team in the code-signing requirements: the team that signs this build.
+TIDYPAWS_TEAM_ID = $(DEVELOPMENT_TEAM)
+
+#include? "Signing.xcconfig"

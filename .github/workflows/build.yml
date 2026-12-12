@@ -1,0 +1,27 @@
+# Builds TidyPaws and runs its package tests, for pull requests and when started by hand. The build is signed to run on
+# the build machine only: the programs aren't run there.
+name: Build
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        # actions/checkout v7.0.1, pinned to its commit.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Run the package's tests
+        run: swift test --package-path Packages/TidyPawsKit
+
+      - name: Build the app
+        run: |
+          xcodebuild -project TidyPaws.xcodeproj -scheme TidyPaws -configuration Release \
+            -derivedDataPath build/DerivedData ARCHS=arm64 build
