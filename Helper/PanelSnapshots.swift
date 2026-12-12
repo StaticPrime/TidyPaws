@@ -4,8 +4,9 @@ import SwiftUI
 import TidyPawsKit
 
 /// `TidyPaws Helper -TPPanelSnapshots <folder>` draws the menu bar panel with made-up readings to PNGs in the folder,
-/// light and dark, then quits. It reads nothing of this Mac's, asks nothing of TidyPaws' window, sends no alerts and
-/// changes nothing. `-TPShots typical,attention` draws only those, and `-TPLight YES` only the light ones.
+/// with a tile's details beside it where a shot opens one, then quits. The panel is dark whatever the Mac's look, so
+/// each is drawn once. It reads nothing of this Mac's, asks nothing of TidyPaws' window, sends no alerts and changes
+/// nothing. `-TPShots typical,attention` draws only those.
 @MainActor
 enum PanelSnapshots {
     static func run() -> Bool {
@@ -14,12 +15,8 @@ enum PanelSnapshots {
             let folder = URL(fileURLWithPath: path, isDirectory: true)
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let wanted = UserDefaults.standard.string(forKey: "TPShots")?.split(separator: ",").map(String.init)
-            let appearances = [(NSAppearance.Name.aqua, ""), (.darkAqua, "-dark")]
-            for (appearance, suffix) in appearances.prefix(UserDefaults.standard.bool(forKey: "TPLight") ? 1 : 2) {
-                NSApp.appearance = NSAppearance(named: appearance)
-                for shot in shots where wanted?.contains(shot.name) != false {
-                    await draw(shot, to: folder.appendingPathComponent("panel-\(shot.name)\(suffix).png"))
-                }
+            for shot in shots where wanted?.contains(shot.name) != false {
+                await draw(shot, to: folder.appendingPathComponent("panel-\(shot.name).png"))
             }
             print("Panel snapshots: \(folder.path)")
             exit(0)
@@ -34,23 +31,82 @@ enum PanelSnapshots {
         var settings = TidySettings()
         var speed = SpeedTest.State.idle
         var problem: String?
+        /// The tile whose details show beside the panel.
+        var detail: PanelSection?
         /// As tall as it needs, rather than scrolling as it would on a screen.
         var tall = true
     }
 
     private static func draw(_ shot: Shot, to file: URL) async {
         let monitor = MonitorModel(folder: nil)
-        monitor.show(sample: shot.reading, facts: shot.facts, settings: shot.settings, problem: shot.problem)
+        monitor.show(sample: shot.reading, facts: shot.facts, settings: shot.settings, history: Self.history,
+                     problem: shot.problem)
         monitor.speedTest.show(shot.speed)
         monitor.scrollHeight = shot.tall ? 3000 : min(640, PanelWindow.room(on: NSScreen.main) - 110)
-        let panel = PanelWindow { PanelHostingController.make(monitor) }
+        let panel = PanelWindow(content: { PanelHostingController.make(MonitorPanelView(monitor: monitor)) },
+                                side: { PanelHostingController.make(MonitorDetailView(monitor: monitor)) })
+        monitor.onDetail = { section in if section == nil { panel.closeSide() } else { panel.showSide() } }
         panel.show(under: nil)
-        try? await Task.sleep(for: .milliseconds(1200))
-        if let window = panel.window, let picture = picture(of: window) {
-            try? picture.representation(using: .png, properties: [:])?.write(to: file)
-            print("  \(file.lastPathComponent): \(Int(window.frame.width)) × \(Int(window.frame.height)) points")
+        monitor.detail = shot.detail
+        try? await Task.sleep(for: .milliseconds(1400))
+        if let window = panel.window, let main = picture(of: window) {
+            var image = main
+            if shot.detail != nil, let side = panel.side, let beside = picture(of: side),
+               let both = Self.side(by: beside, main) {
+                image = both
+            }
+            try? image.representation(using: .png, properties: [:])?.write(to: file)
+            print("  \(file.lastPathComponent): \(image.pixelsWide / 2) × \(image.pixelsHigh / 2) points")
         }
         panel.close()
+    }
+
+    /// The details and the panel side by side, tops level, as they're seen.
+    private static func side(by left: NSBitmapImageRep, _ right: NSBitmapImageRep) -> NSBitmapImageRep? {
+        let gap = Int(PanelWindow.sideGap * 2)
+        let width = left.pixelsWide + gap + right.pixelsWide
+        let height = max(left.pixelsHigh, right.pixelsHigh)
+        guard let both = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
+                                          bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                          colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
+              let context = NSGraphicsContext(bitmapImageRep: both) else { return nil }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        left.draw(in: NSRect(x: 0, y: height - left.pixelsHigh, width: left.pixelsWide, height: left.pixelsHigh))
+        right.draw(in: NSRect(x: left.pixelsWide + gap, y: height - right.pixelsHigh, width: right.pixelsWide,
+                              height: right.pixelsHigh))
+        NSGraphicsContext.restoreGraphicsState()
+        return both
+    }
+
+    /// Two minutes of made-up readings for the charts: a processor that's mostly idle with a burst of work, a
+    /// download that comes and goes, and a disk busy now and then.
+    private static var history: MonitorHistory {
+        var history = MonitorHistory()
+        let now = Date()
+        for index in 0 ..< MonitorHistory.length {
+            let t = Double(index)
+            let burst: Double = max(0, 1 - abs(t - 22) / 6)
+            let user: Double = 0.06 + 0.03 * sin(t / 2.3) + 0.28 * burst
+            let system: Double = 0.04 + 0.015 * cos(t / 1.7) + 0.08 * burst
+            let received: Double = 400_000 + 900_000 * max(0, sin(t / 5)) + 60_000 * sin(t * 1.3)
+            let sent: Double = 40_000 + 30_000 * max(0, cos(t / 4)) + 8_000 * sin(t)
+            let busy: Double = max(0, sin(t / 3.1)) * max(0, sin(t / 7))
+            let read: Double = 2_000_000 + 11_000_000 * busy
+            let written: Double = 1_000_000 + 3_000_000 * max(0, cos(t / 2.7))
+            var reading = MonitorReading(readAt: now)
+            reading.cpu = CPUSnapshot(usage: user + system, user: user, system: system, cores: [], logicalCores: 10,
+                                      performanceCores: nil, efficiencyCores: nil, bootedAt: nil,
+                                      readAt: now)
+            var network = NetworkSnapshot(interfaces: [], primary: "en0", readAt: now)
+            network.receiveRate = received
+            network.sendRate = sent
+            reading.network = network
+            reading.disk = DiskActivitySnapshot(bytesRead: 0, bytesWritten: 0, readRate: read, writeRate: written,
+                                                readAt: now)
+            history.record(reading)
+        }
+        return history
     }
 
     /// The window as the window server draws it, its glass over what's behind it (`CGWindowListCreateImage`, looked up
@@ -172,6 +228,16 @@ enum PanelSnapshots {
 
         return [
             Shot(name: "typical", reading: typical, facts: typicalFacts),
+            Shot(name: "storage", reading: typical, facts: typicalFacts, detail: .storage),
+            Shot(name: "memory", reading: typical, facts: typicalFacts, detail: .memory),
+            Shot(name: "processor", reading: typical, facts: typicalFacts, detail: .processor),
+            Shot(name: "battery", reading: typical, facts: typicalFacts, detail: .battery),
+            Shot(name: "network", reading: typical, facts: typicalFacts, speed: .done(result), detail: .network),
+            Shot(name: "disk", reading: typical, facts: typicalFacts, detail: .diskActivity),
+            Shot(name: "devices", reading: typical, facts: typicalFacts, detail: .deviceBatteries),
+            Shot(name: "memory-critical", reading: attention, facts: attentionFacts, detail: .memory),
+            Shot(name: "battery-worn", reading: attention, facts: attentionFacts, detail: .battery),
+            Shot(name: "storage-low", reading: attention, facts: attentionFacts, detail: .storage),
             Shot(name: "attention", reading: attention, facts: attentionFacts, speed: .running(since: now),
                  problem: "“Backup” couldn’t be ejected. Quit the apps using it, then try again."),
             Shot(name: "good", reading: good, facts: goodFacts, speed: .done(result)),

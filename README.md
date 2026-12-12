@@ -135,9 +135,10 @@ TidyPaws is in early development and has no release yet. It needs a Mac with App
   data are never touched, and where a browser syncs its history, TidyPaws says it may come back from your other
   devices and how to clear it everywhere.
 - **Tools** lists every tool in one place, to search, with when each last looked and the ones you star at the top.
-- **The menu bar:** the broom opens a panel with how your Mac stands (Good, Needs a Tidy or Needs Attention, and why),
-  the startup disk's space and the Trash, external drives to eject, memory, processor, disk and network activity, the
-  battery, and the batteries of keyboards, mice and trackpads, with the apps using the most to quit. Apple's
+- **The menu bar:** the broom opens a panel with how your Mac stands (Good, Needs a Tidy or Needs Attention), the next
+  step worth taking and why, and a tile each for the startup disk, memory, the battery, the processor, the network,
+  disk activity and the batteries of keyboards, mice and trackpads. A tile opens its details beside the panel: rings and
+  charts of the last two minutes, the Trash, external drives to eject, and the apps using the most to quit. Apple's
   networkQuality speed test runs only when you click it. Alerts say when the startup disk runs low, the Trash grows past
   its limit, memory stays short, a device's battery runs low or a drive is almost full, at most once a day each, with
   Snooze; you choose which in Settings ▸ Menu Bar. They only say so: nothing is removed because of one.

@@ -1,27 +1,36 @@
 import AppKit
 import SwiftUI
 
-/// The broom's panel in a floating window of glass of its own, as GuardDog's is: it hangs just under the broom, over
-/// other windows on every Space, and takes clicks without bringing TidyPaws Helper forward. A click anywhere else, Esc,
-/// or the broom again closes it. It grows and shrinks with what it shows, its top staying under the menu bar.
+/// The broom's panel in a floating window of its own, as GuardDog's is: it hangs just under the broom, over other
+/// windows on every Space, and takes clicks without bringing TidyPaws Helper forward. A click anywhere else, Esc, or the
+/// broom again closes it. It grows and shrinks with what it shows, its top staying under the menu bar.
+///
+/// A tile's details open in a second window beside it, on the side with room, its top level with the panel's. It
+/// closes with the panel, and Esc while it has the keyboard closes only it.
 @MainActor
 final class PanelWindow: NSObject, NSWindowDelegate {
     private(set) var window: NSPanel?
+    private(set) var side: NSPanel?
     private let content: () -> NSViewController
+    private let sideContent: (() -> NSViewController)?
     private var outsideClicks: Any?
     private var ownClicks: Any?
     /// The window of the button it hangs from: clicks there are the button's to answer.
     private weak var anchorWindow: NSWindow?
     var onOpen: () -> Void = {}
     var onClose: () -> Void = {}
+    /// Esc in the details: they're the menu bar's to hide.
+    var onSideEscape: () -> Void = {}
 
-    /// How far the panel is from the menu bar, and from the screen's edge.
+    /// How far the panel is from the menu bar, and from the screen's edge; and the details from the panel.
     static let gap: CGFloat = 5
     static let margin: CGFloat = 8
+    static let sideGap: CGFloat = 10
     static let identifier = NSUserInterfaceItemIdentifier("TidyPawsPanel")
 
-    init(content: @escaping () -> NSViewController) {
+    init(content: @escaping () -> NSViewController, side: (() -> NSViewController)? = nil) {
         self.content = content
+        sideContent = side
     }
 
     var isOpen: Bool { window?.isVisible == true }
@@ -41,9 +50,23 @@ final class PanelWindow: NSObject, NSWindowDelegate {
 
     func close() {
         guard let window, window.isVisible else { return }
+        side?.orderOut(nil)
         window.orderOut(nil)
         stopWatchingClicks()
         onClose()
+    }
+
+    /// Shows the details beside the panel, while it's open.
+    func showSide() {
+        guard let window, window.isVisible, let sideContent else { return }
+        let panel = side ?? makeWindow(sideContent()) { [weak self] in self?.onSideEscape() }
+        side = panel
+        placeSide(panel)
+        panel.orderFrontRegardless()
+    }
+
+    func closeSide() {
+        side?.orderOut(nil)
     }
 
     /// The room below the menu bar the panel may take, so it never runs off the bottom of the screen.
@@ -65,8 +88,25 @@ final class PanelWindow: NSObject, NSWindowDelegate {
         panel.setFrameTopLeftPoint(NSPoint(x: x, y: visible.maxY - Self.gap))
     }
 
+    /// Beside the panel, on the left when there's room there, its top level with the panel's.
+    private func placeSide(_ panel: NSPanel) {
+        guard let window else { return }
+        let main = window.frame
+        let size = panel.frame.size
+        let visible = (window.screen ?? NSScreen.main)?.visibleFrame ?? main
+        var x = main.minX - Self.sideGap - size.width
+        if x < visible.minX + Self.margin { x = main.maxX + Self.sideGap }
+        var top = main.maxY
+        // Kept on the screen when it's taller than the room under the panel's top.
+        if top - size.height < visible.minY + Self.margin { top = min(visible.maxY, visible.minY + Self.margin + size.height) }
+        panel.setFrameTopLeftPoint(NSPoint(x: x, y: top))
+    }
+
     private func makeWindow() -> NSPanel {
-        let controller = content()
+        makeWindow(content()) { [weak self] in self?.close() }
+    }
+
+    private func makeWindow(_ controller: NSViewController, escape: @escaping () -> Void) -> NSPanel {
         let size = controller.view.fittingSize
         let panel = FloatingPanel(contentRect: NSRect(origin: .zero, size: size),
                                   styleMask: [.titled, .closable, .fullSizeContentView, .nonactivatingPanel,
@@ -76,6 +116,8 @@ final class PanelWindow: NSObject, NSWindowDelegate {
         panel.title = "TidyPaws"
         panel.titleVisibility = .hidden
         panel.wearGlass()
+        // The panel is drawn dark whatever the Mac's look, as the window's sections are.
+        panel.appearance = NSAppearance(named: .darkAqua)
         panel.isMovable = false
         panel.isMovableByWindowBackground = false
         panel.level = .popUpMenu
@@ -90,16 +132,17 @@ final class PanelWindow: NSObject, NSWindowDelegate {
         for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
             panel.standardWindowButton(button)?.isHidden = true
         }
-        panel.onEscape = { [weak self] in self?.close() }
+        panel.onEscape = escape
         panel.delegate = self
         panel.contentViewController = controller
         if size.width > 0, size.height > 0 { panel.setContentSize(size) }
-        if let host = controller as? PanelHostingController {
-            host.onSize = { [weak panel] size in
+        if let host = controller as? SizeReporting {
+            host.onSize = { [weak self, weak panel] size in
                 guard let panel, size.width > 0, size.height > 0 else { return }
                 let content = panel.contentRect(forFrameRect: panel.frame)
                 let next = NSRect(x: content.minX, y: content.maxY - size.height, width: size.width, height: size.height)
                 panel.setFrame(panel.frameRect(forContentRect: next), display: true)
+                if let self, panel === self.side { self.placeSide(panel) }
             }
         }
         return panel
@@ -115,7 +158,7 @@ final class PanelWindow: NSObject, NSWindowDelegate {
         ownClicks = NSEvent.addLocalMonitorForEvents(matching: mask) { [weak self] event in
             MainActor.assumeIsolated {
                 guard let self, let window = self.window else { return }
-                if event.window !== window, event.window !== self.anchorWindow { self.close() }
+                if event.window !== window, event.window !== self.side, event.window !== self.anchorWindow { self.close() }
             }
             return event
         }
@@ -145,14 +188,20 @@ private final class FloatingPanel: NSPanel {
     }
 }
 
-/// The panel's view in its window: it says when its size changes, so the window can follow.
-final class PanelHostingController: NSHostingController<MonitorPanelView> {
+/// A view in a window that says when its size changes, so the window can follow.
+@MainActor
+protocol SizeReporting: AnyObject {
+    var onSize: ((NSSize) -> Void)? { get set }
+}
+
+/// The panel's view, or the details', in its window.
+final class PanelHostingController<Root: View>: NSHostingController<Root>, SizeReporting {
     var onSize: ((NSSize) -> Void)?
 
-    /// The panel for `monitor`, as tall as what it shows, and drawn from the window's very top: the window's title bar
-    /// is hidden, so there's no room to keep for it.
-    static func make(_ monitor: MonitorModel) -> PanelHostingController {
-        let host = PanelHostingController(rootView: MonitorPanelView(monitor: monitor))
+    /// `root`, as tall as what it shows, and drawn from the window's very top: the window's title bar is hidden, so
+    /// there's no room to keep for it.
+    static func make(_ root: Root) -> PanelHostingController<Root> {
+        let host = PanelHostingController(rootView: root)
         host.sizingOptions = [.preferredContentSize]
         host.safeAreaRegions = []
         return host

@@ -2,88 +2,113 @@ import AppKit
 import SwiftUI
 import TidyPawsKit
 
-/// What opens under the broom: how the Mac stands, and its storage, memory, processor, disk, network and batteries, read
-/// every 2 seconds while it's open. It only shows. Its buttons open TidyPaws, quit an app politely, eject a drive or run
-/// Apple's speed test; nothing here removes, empties or cleans anything, which is only ever done in TidyPaws' window
-/// once the person has confirmed it.
+/// What opens under the broom: how the Mac stands, with the pug, a tile for each of its storage, memory, battery,
+/// processor, network, disk activity and devices, read every 2 seconds while it's open, and the next thing worth doing.
+/// A tile opens its details beside the panel (`MonitorDetailView`). It only shows: its buttons open TidyPaws, quit an
+/// app politely, eject a drive or run Apple's speed test. Nothing here removes, empties or cleans anything, which is
+/// only ever done in TidyPaws' window once the person has confirmed it.
 struct MonitorPanelView: View {
     let monitor: MonitorModel
 
-    static let width: CGFloat = 360
+    static let width: CGFloat = 392
 
     private var reading: MonitorReading { monitor.reading }
     private var settings: TidySettings { monitor.settings }
+    private var history: MonitorHistory { monitor.history }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-            Divider()
             ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 16) {
                     notes
-                    if settings.shows(.health) { health }
-                    if settings.shows(.storage) { storage }
-                    if settings.shows(.memory) { memory }
-                    if settings.shows(.processor) { processor }
-                    if settings.shows(.diskActivity) { diskActivity }
-                    if settings.shows(.network) { network }
-                    if settings.shows(.battery), let battery = reading.battery { self.battery(battery) }
-                    if settings.shows(.deviceBatteries), !reading.devices.isEmpty { devices }
+                    tiles
+                    if settings.shows(.health) { NextStepCard(monitor: monitor) }
                     if PanelSection.allCases.allSatisfy({ !settings.shows($0) }) {
                         PanelNote("Every section is turned off. Choose which to show in Settings ▸ Menu Bar.")
                     }
                 }
-                .padding(12)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 16)
             }
             .frame(maxHeight: monitor.scrollHeight)
             .fixedSize(horizontal: false, vertical: true)
-            Divider()
             footer
         }
         .frame(width: Self.width)
-        .floatingGlass()
-        .tint(Theme.accentText)
+        .background(PanelBackdrop())
+        .environment(\.colorScheme, .dark)
+        .tint(PanelLook.accent)
     }
 
     // MARK: Header and foot
 
     private var header: some View {
-        HStack(spacing: 7) {
-            BroomMark()
-            Text("TidyPaws").font(.panel(14, .bold)).foregroundStyle(Theme.textPrimary)
-            Spacer()
-            if settings.shows(.health) {
-                StatusCapsule(title: monitor.verdict.health.title, color: Self.color(monitor.verdict.health))
-                    .help("How your Mac stands, from what TidyPaws knows")
+        let verdict = monitor.verdict
+        return HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                if settings.shows(.health) {
+                    Text("Mac Health")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(PanelLook.secondary)
+                    Text(verdict.health.title)
+                        .font(PanelLook.figure(27))
+                        .foregroundStyle(Self.color(verdict.health))
+                        .accessibilityLabel("Mac Health: \(verdict.health.title)")
+                    Text(verdict.reasons.isEmpty ? "Your Mac is in good shape"
+                        : "\(Words.count(verdict.reasons.count, "thing")) worth a look")
+                        .font(.system(size: 12.5))
+                        .foregroundStyle(PanelLook.secondary)
+                } else {
+                    Text("TidyPaws").font(PanelLook.figure(27)).foregroundStyle(PanelLook.text)
+                    Text("How your Mac is doing").font(.system(size: 12.5)).foregroundStyle(PanelLook.secondary)
+                }
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            PugDisc(size: 70, busy: monitor.facts.work != nil)
         }
-        .frame(minHeight: 22)
-        .padding(.horizontal, 12)
-        .padding(.top, 12)
-        .padding(.bottom, 10)
+        .padding(.horizontal, 20)
+        .padding(.top, 18)
+        .padding(.bottom, 14)
     }
 
     private var footer: some View {
-        HStack(spacing: 6) {
-            PanelButton(title: "Open TidyPaws", symbol: "macwindow") { monitor.onOpen("tidyup") }
-            PanelButton(title: "Settings…", symbol: "gearshape") { monitor.onOpen("settings/menuBar") }
+        HStack(spacing: 8) {
+            Button { monitor.onOpen("tidyup") } label: {
+                HStack(spacing: 7) {
+                    BroomMark(color: .white)
+                    Text("Open TidyPaws")
+                }
+            }
+            .buttonStyle(PanelPillStyle())
             Spacer()
+            Button { monitor.onOpen("settings/menuBar") } label: { Image(systemName: "gearshape") }
+                .buttonStyle(PanelSquareStyle())
+                .help("Settings")
+                .accessibilityLabel("Settings")
             Menu {
                 Button("Check for Updates…") { monitor.onCheckForUpdates() }
                 Button("About TidyPaws") { monitor.onAbout() }
             } label: {
-                Image(systemName: "ellipsis.circle")
-                    .font(.panel(14))
-                    .foregroundStyle(Theme.textSecondary)
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(PanelLook.text)
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
+            .frame(width: 32, height: 32)
+            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(.white.opacity(0.12)))
+            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(.white.opacity(0.16)))
             .help("More")
             .accessibilityLabel("More")
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Color.black.opacity(0.2))
+        .overlay(alignment: .top) { Rectangle().fill(PanelLook.line).frame(height: 1) }
     }
 
     /// What's going on: a new version, a scan under way, or why something the panel was asked to do didn't happen.
@@ -101,283 +126,182 @@ struct MonitorPanelView: View {
             }
         }
         if let problem = monitor.problem {
-            noteRow(symbol: "exclamationmark.circle.fill", text: problem, color: Theme.caution, button: "OK") {
+            noteRow(symbol: "exclamationmark.circle.fill", text: problem, color: PanelLook.caution, button: "OK") {
                 monitor.clearProblem()
             }
         }
     }
 
-    private func noteRow(symbol: String, text: String, color: Color = Theme.accent, button: String,
+    private func noteRow(symbol: String, text: String, color: Color = PanelLook.accent, button: String,
                          action: @escaping () -> Void) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: symbol).font(.panel(14)).foregroundStyle(color).accessibilityHidden(true)
-            Text(text).font(.panel(11.5, .medium)).foregroundStyle(Theme.textPrimary)
+        HStack(spacing: 10) {
+            Image(systemName: symbol).font(.system(size: 15)).foregroundStyle(color).accessibilityHidden(true)
+            Text(text).font(.system(size: 12.5, weight: .medium)).foregroundStyle(PanelLook.text)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 6)
-            Button(button, action: action).controlSize(.small)
+            Button(button, action: action).buttonStyle(PanelPillStyle())
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(color.opacity(0.12)))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.black.opacity(0.24)))
     }
 
-    // MARK: Health
+    // MARK: Tiles
 
-    private var health: some View {
-        let verdict = monitor.verdict
-        let color = Self.color(verdict.health)
-        return PanelCard {
-            // The verdict itself is in the header.
-            PanelSectionTitle(symbol: Self.symbol(verdict.health), title: "Mac Health", symbolColor: color)
-            if verdict.reasons.isEmpty {
-                PanelNote("Nothing needs doing. There’s room on your startup disk, and nothing is waiting to be "
-                    + "cleaned up or updated.")
-            } else {
-                VStack(alignment: .leading, spacing: 5) {
-                    ForEach(verdict.reasons) { reason in
-                        HStack(alignment: .firstTextBaseline, spacing: 7) {
-                            Circle().fill(Self.color(reason.level)).frame(width: 6, height: 6)
-                                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
-                                .accessibilityHidden(true)
-                            Text(reason.text)
-                                .font(.panel(11.5))
-                                .foregroundStyle(Theme.textPrimary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+    /// The tiles shown, in order: those turned off in Settings are left out, as are Battery on a Mac without one and
+    /// Devices while none reports its battery.
+    private var sections: [PanelSection] {
+        [.storage, .memory, .battery, .processor, .network, .diskActivity, .deviceBatteries].filter { section in
+            guard settings.shows(section) else { return false }
+            switch section {
+            case .battery: return reading.battery != nil
+            case .deviceBatteries: return !reading.devices.isEmpty
+            default: return true
+            }
+        }
+    }
+
+    @ViewBuilder private var tiles: some View {
+        let list = sections
+        if !list.isEmpty {
+            VStack(spacing: 10) {
+                ForEach(Array(stride(from: 0, to: list.count, by: 2)), id: \.self) { start in
+                    HStack(spacing: 10) {
+                        tile(list[start])
+                        if start + 1 < list.count { tile(list[start + 1]) }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func tile(_ section: PanelSection) -> some View {
+        let selected = monitor.detail == section
+        let open = { monitor.toggleDetail(section) }
+        switch section {
+        case .storage:
+            let startup = reading.storage?.startup
+            let low = startup.map { $0.freeFraction < settings.alerts.lowSpaceFraction } ?? false
+            PanelTile(symbol: "internaldrive.fill", palette: .blue, title: startup?.name ?? "Storage",
+                      value: startup.map { "\(PanelText.bytes($0.usable)) available" } ?? "Reading…",
+                      selected: selected, action: open) {
+                if let startup {
+                    PanelBar(parts: Self.storageParts(startup, low: low), whole: Double(startup.total))
+                }
+            }
+        case .memory:
+            let memory = reading.memory
+            PanelTile(symbol: "memorychip.fill", palette: .violet, title: "Memory",
+                      value: memory.map { "Pressure: \($0.pressure.title)" } ?? "Reading…",
+                      valueColor: memory.map { $0.pressure > .normal ? PanelLook.caution : PanelLook.secondary }
+                          ?? PanelLook.secondary,
+                      selected: selected, action: open) {
+                if let memory { PanelBar(parts: Self.memoryParts(memory), whole: Double(memory.total)) }
+            }
+        case .battery:
+            if let battery = reading.battery {
+                let low = battery.charge <= 20 && !battery.onPower
+                PanelTile(symbol: Self.batterySymbol(battery), palette: .green, title: "Battery",
+                          value: Self.batteryShort(battery), selected: selected, action: open) {
+                    HStack(spacing: 8) {
+                        PanelBar(parts: [ChartPart(value: Double(battery.charge),
+                                                   color: low ? PanelLook.caution : PanelLook.teal)], whole: 100)
+                        Text("\(battery.charge)%")
+                            .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(low ? PanelLook.caution : PanelLook.text)
                     }
                 }
             }
-            if let next = Self.nextStep(verdict.reasons) {
-                Button(next.title) { monitor.onOpen(next.page) }
-                    .controlSize(.small)
+        case .processor:
+            PanelTile(symbol: "cpu", palette: .amber, title: "Processor",
+                      value: reading.cpu.map { "Load: \(PanelText.percent($0.usage))" } ?? "Reading…",
+                      selected: selected, action: open) {
+                HistoryChart(series: [.init(values: history.apps, color: PanelLook.teal),
+                                      .init(values: history.system, color: PanelLook.sky)], stacked: true)
+                    .frame(height: 24)
             }
+        case .network:
+            let connected = reading.network.map { $0.primary != nil } ?? true
+            PanelTile(symbol: Self.networkSymbol(reading.networkName), palette: .teal,
+                      title: connected ? reading.networkName ?? "Network" : "Network",
+                      value: connected ? "↓ \(PanelText.rate(reading.network?.receiveRate))\n↑ \(PanelText.rate(reading.network?.sendRate))"
+                          : "Not connected",
+                      selected: selected, action: open) {
+                HistoryChart(series: [.init(values: history.received, color: PanelLook.teal),
+                                      .init(values: history.sent, color: PanelLook.sky)])
+                    .frame(height: 24)
+            }
+        case .diskActivity:
+            PanelTile(symbol: "arrow.up.arrow.down", palette: .coral, title: "Disk Activity",
+                      value: "Read \(PanelText.rate(reading.disk?.readRate))\nWrite \(PanelText.rate(reading.disk?.writeRate))",
+                      selected: selected, action: open) {
+                HistoryChart(series: [.init(values: history.read, color: PanelLook.teal),
+                                      .init(values: history.written, color: PanelLook.sky)])
+                    .frame(height: 24)
+            }
+        case .deviceBatteries:
+            let lowest = reading.devices.min { $0.percent < $1.percent }
+            let low = lowest.map { $0.percent < settings.alerts.deviceBatteryPercent } ?? false
+            PanelTile(symbol: lowest.map { Self.deviceSymbol($0.name) } ?? "keyboard", palette: .blue,
+                      title: reading.devices.count == 1 ? lowest?.name ?? "Devices" : "Devices",
+                      value: lowest.map { reading.devices.count == 1 ? "\($0.percent)% charged" : "Lowest: \($0.name), \($0.percent)%" }
+                          ?? "",
+                      valueColor: low ? PanelLook.caution : PanelLook.secondary, selected: selected, action: open) {
+                if let lowest {
+                    PanelBar(parts: [ChartPart(value: Double(lowest.percent), color: low ? PanelLook.caution : PanelLook.teal)],
+                             whole: 100)
+                }
+            }
+        case .health:
+            EmptyView()
         }
     }
 
-    /// What TidyPaws can help with first, of the reasons: a restart or a worn battery is the person's to see to.
-    static func nextStep(_ reasons: [HealthReason]) -> (title: String, page: String)? {
-        for reason in reasons {
-            switch reason.kind {
-            case .lowSpace, .junk, .trash: return ("Review in TidyPaws", "tidyup")
-            case .scan: return ("Scan in TidyPaws", "tidyup")
-            case .updates: return ("See Updates", "updates")
-            case .unusedApps: return ("See Apps", "applications")
-            case .fullDiskAccess: return ("Give Full Disk Access…", "settings")
-            case .uptime, .battery: continue
-            }
+    // MARK: What the tiles and details share
+
+    static func storageParts(_ volume: StorageSnapshot.Volume, low: Bool) -> [ChartPart] {
+        let used = max(volume.total - volume.available - volume.purgeable, 0)
+        return [ChartPart(value: Double(used), color: low ? PanelLook.alarm : PanelLook.teal),
+                ChartPart(value: Double(volume.purgeable), color: PanelLook.mint)]
+    }
+
+    static func memoryParts(_ memory: MemorySnapshot) -> [ChartPart] {
+        [ChartPart(value: Double(memory.app), color: PanelLook.teal),
+         ChartPart(value: Double(memory.wired), color: PanelLook.mint),
+         ChartPart(value: Double(memory.compressed), color: PanelLook.sky)]
+    }
+
+    /// What TidyPaws can help with, for a reason: a restart or a worn battery is the person's to see to.
+    static func nextStep(_ reason: HealthReason) -> (title: String, page: String)? {
+        switch reason.kind {
+        case .lowSpace, .junk, .trash: ("Review in TidyPaws", "tidyup")
+        case .scan: ("Scan in TidyPaws", "tidyup")
+        case .updates: ("See Updates", "updates")
+        case .unusedApps: ("See Apps", "applications")
+        case .fullDiskAccess: ("Give Full Disk Access…", "settings")
+        case .uptime, .battery: nil
         }
-        return nil
+    }
+
+    /// The first thing TidyPaws can help with, of the reasons.
+    static func nextStep(_ reasons: [HealthReason]) -> (title: String, page: String)? {
+        reasons.lazy.compactMap { nextStep($0) }.first
     }
 
     static func color(_ health: Health) -> Color {
         switch health {
-        case .good: Theme.accentText
-        case .needsTidy: Theme.caution
-        case .needsAttention: Theme.alarm
-        }
-    }
-
-    static func symbol(_ health: Health) -> String {
-        switch health {
-        case .good: "checkmark.seal.fill"
-        case .needsTidy: "sparkles"
-        case .needsAttention: "exclamationmark.triangle.fill"
-        }
-    }
-
-    // MARK: Storage
-
-    private var storage: some View {
-        let startup = reading.storage?.startup
-        return PanelCard {
-            PanelSectionTitle(symbol: "internaldrive.fill", title: "Storage",
-                              value: startup.map { "\(PanelText.bytes($0.usable)) available" },
-                              valueColor: startup.map { lowSpace($0) ? Theme.alarm : Theme.textPrimary }
-                                  ?? Theme.textPrimary)
-            if let startup {
-                VStack(alignment: .leading, spacing: 5) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(startup.name).font(.panel(11.5, .medium)).foregroundStyle(Theme.textPrimary).lineLimit(1)
-                        Spacer(minLength: 6)
-                        Text("\(PanelText.bytes(startup.total))").font(.panel(11).monospacedDigit())
-                            .foregroundStyle(Theme.textSecondary)
-                    }
-                    let used = max(startup.total - startup.available - startup.purgeable, 0)
-                    SegmentBar(parts: [.init(value: Double(used), color: lowSpace(startup) ? Theme.alarm : Theme.accent),
-                                       .init(value: Double(startup.purgeable), color: Theme.accentSoft)],
-                               whole: Double(startup.total))
-                    // Purgeable is only ever "about": macOS doesn't say how much it would clear.
-                    Legend(entries: [.init(color: lowSpace(startup) ? Theme.alarm : Theme.accent,
-                                           text: "\(PanelText.bytes(used)) used")]
-                        + (startup.purgeable >= 1_000_000 ? [.init(color: Theme.accentSoft,
-                                                                   text: "about \(PanelText.bytes(startup.purgeable)) purgeable")] : [])
-                        + [.init(color: Theme.track, text: "\(PanelText.bytes(startup.available)) free")])
-                    .help("Purgeable is what macOS clears by itself when it needs the room, such as local Time Machine "
-                        + "snapshots and copies of iCloud files. macOS doesn’t say exactly how much, so it’s an "
-                        + "estimate.")
-                }
-            } else {
-                PanelNote("Reading the startup disk…")
-            }
-            Divider()
-            trash
-            ForEach(reading.storage?.external ?? []) { drive in driveRow(drive) }
-        }
-    }
-
-    private func lowSpace(_ volume: StorageSnapshot.Volume) -> Bool {
-        volume.freeFraction < settings.alerts.lowSpaceFraction
-    }
-
-    /// The Trash, measured: TidyPaws never empties it from here, as nothing is removed without the window's
-    /// confirmation. Review in TidyPaws opens Tidy Up, where Trash Bins shows what's in it.
-    private var trash: some View {
-        let bytes = reading.trashBytes
-        let over = bytes.map { $0 > settings.alerts.trashLimit } ?? false
-        return VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 7) {
-                Image(systemName: bytes == 0 ? "trash" : "trash.fill")
-                    .font(.panel(12))
-                    .foregroundStyle(Theme.textSecondary)
-                    .frame(width: 16)
-                    .accessibilityHidden(true)
-                Text("Trash").font(.panel(11.5, .medium)).foregroundStyle(Theme.textPrimary)
-                Text(bytes.map { $0 == 0 ? "Empty" : PanelText.bytes($0) } ?? "Not measured")
-                    .font(.panel(11.5).monospacedDigit())
-                    .foregroundStyle(over ? Theme.caution : Theme.textSecondary)
-                Spacer(minLength: 6)
-                Button("Review in TidyPaws") { monitor.onOpen("tidyup") }
-                    .controlSize(.small)
-                    .help("Open Tidy Up, where Trash Bins shows what’s in the Trash before anything is emptied")
-            }
-            if bytes == nil {
-                PanelNote("TidyPaws needs Full Disk Access to measure the Trash.")
-            } else if over {
-                PanelNote("That’s over the \(PanelText.bytes(settings.alerts.trashLimit)) you set in Settings.",
-                          color: Theme.caution)
-            }
-        }
-    }
-
-    private func driveRow(_ drive: StorageSnapshot.Volume) -> some View {
-        let full = !drive.isReadOnly && drive.freeFraction < settings.alerts.externalFullFraction
-        let ejecting = monitor.ejecting.contains(drive.path)
-        return HStack(spacing: 7) {
-            Image(systemName: drive.isReadOnly ? "opticaldiscdrive.fill" : "externaldrive.fill")
-                .font(.panel(12))
-                .foregroundStyle(Theme.textSecondary)
-                .frame(width: 16)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(drive.name).font(.panel(11.5, .medium)).foregroundStyle(Theme.textPrimary).lineLimit(1)
-                        .truncationMode(.middle)
-                    Spacer(minLength: 6)
-                    Text(drive.isReadOnly ? "Read only" : "\(PanelText.bytes(drive.usable)) free of \(PanelText.bytes(drive.total))")
-                        .font(.panel(11).monospacedDigit())
-                        .foregroundStyle(full ? Theme.caution : Theme.textSecondary)
-                        .lineLimit(1)
-                }
-                if !drive.isReadOnly {
-                    SegmentBar(parts: [.init(value: Double(drive.total - drive.usable),
-                                             color: full ? Theme.caution : Theme.accent)],
-                               whole: Double(drive.total), height: 5)
-                }
-            }
-            Button {
-                monitor.eject(drive)
-            } label: {
-                if ejecting {
-                    ProgressView().controlSize(.mini)
-                } else {
-                    Image(systemName: "eject.fill").font(.panel(11))
-                }
-            }
-            .buttonStyle(.borderless)
-            .frame(width: 20)
-            .disabled(ejecting)
-            .help("Eject “\(drive.name)”")
-            .accessibilityLabel("Eject \(drive.name)")
-        }
-        .accessibilityElement(children: .contain)
-    }
-
-    // MARK: Memory
-
-    private var memory: some View {
-        let memory = reading.memory
-        let pressure = memory?.pressure ?? .normal
-        return PanelCard {
-            PanelSectionTitle(symbol: "memorychip.fill", title: "Memory", value: memory.map { _ in pressure.title },
-                              valueColor: Self.color(pressure))
-            if let memory {
-                SegmentBar(parts: [.init(value: Double(memory.app), color: Theme.accent),
-                                   .init(value: Double(memory.wired), color: Theme.accentDeep),
-                                   .init(value: Double(memory.compressed), color: Theme.accentSoft)],
-                           whole: Double(memory.total))
-                Legend(entries: [.init(color: Theme.accent, text: "Apps \(PanelText.memory(memory.app))"),
-                                 .init(color: Theme.accentDeep, text: "Wired \(PanelText.memory(memory.wired))"),
-                                 .init(color: Theme.accentSoft,
-                                       text: "Compressed \(PanelText.memory(memory.compressed))")])
-                .help("Apps: what apps are using. Wired: what macOS keeps for itself. Compressed: what macOS squeezed "
-                    + "to make room.")
-                PanelNote("\(PanelText.memory(memory.used)) used of \(PanelText.memory(memory.total))"
-                    + (memory.swapUsed > 0 ? ", and \(PanelText.memory(memory.swapUsed)) moved out to the disk (swap)"
-                        : ", with nothing moved out to the disk"))
-                if pressure > .normal {
-                    PanelNote(pressure == .critical
-                        ? "macOS is very short of memory and may ask apps to give some back. Quitting apps you aren’t "
-                            + "using helps."
-                        : "macOS is working hard to find memory. Quitting apps you aren’t using gives some back.",
-                        color: Self.color(pressure))
-                }
-                consumers(reading.topMemory) { PanelText.memory($0.memory) }
-            } else {
-                PanelNote("Reading memory…")
-            }
+        case .good: PanelLook.accent
+        case .needsTidy: PanelLook.caution
+        case .needsAttention: PanelLook.alarm
         }
     }
 
     static func color(_ pressure: MemoryPressure) -> Color {
         switch pressure {
-        case .normal: Theme.accentText
-        case .warning: Theme.caution
-        case .critical: Theme.alarm
-        }
-    }
-
-    @ViewBuilder
-    private func consumers(_ list: [MonitorReading.Consumer], value: @escaping (MonitorReading.Consumer) -> String)
-        -> some View {
-        if !list.isEmpty {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("USING THE MOST")
-                    .font(.panel(9.5, .semibold))
-                    .foregroundStyle(Theme.textSecondary)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(list) { consumer in ConsumerRow(consumer: consumer, value: value(consumer), monitor: monitor) }
-            }
-            .padding(.top, 2)
-        }
-    }
-
-    // MARK: Processor
-
-    private var processor: some View {
-        let cpu = reading.cpu
-        return PanelCard {
-            PanelSectionTitle(symbol: "cpu", title: "Processor", value: cpu.map { PanelText.percent($0.usage) })
-            if let cpu {
-                SegmentBar(parts: [.init(value: cpu.user ?? 0, color: Theme.accent),
-                                   .init(value: cpu.system ?? 0, color: Theme.accentDeep)], whole: 1)
-                Legend(entries: [.init(color: Theme.accent, text: "Apps \(PanelText.percent(cpu.user))"),
-                                 .init(color: Theme.accentDeep, text: "macOS \(PanelText.percent(cpu.system))")])
-                PanelNote(Self.cores(cpu) + (cpu.uptime.map { ". Last restarted \(PanelText.duration($0)) ago." } ?? "."))
-                consumers(reading.topCPU) { PanelText.percent($0.cpu) }
-                    .help("Each app’s share of the whole processor, its helpers included")
-            } else {
-                PanelNote("Reading the processor…")
-            }
+        case .normal: PanelLook.accent
+        case .warning: PanelLook.caution
+        case .critical: PanelLook.alarm
         }
     }
 
@@ -388,84 +312,11 @@ struct MonitorPanelView: View {
         return "\(cpu.logicalCores) cores"
     }
 
-    // MARK: Disk activity and network
-
-    private var diskActivity: some View {
-        PanelCard {
-            PanelSectionTitle(symbol: "arrow.up.arrow.down.circle.fill", title: "Disk Activity")
-            HStack(spacing: 10) {
-                PanelFigure(value: PanelText.rate(reading.disk?.readRate), caption: "Reading")
-                PanelFigure(value: PanelText.rate(reading.disk?.writeRate), caption: "Writing")
-            }
-        }
-    }
-
-    private var network: some View {
-        PanelCard {
-            PanelSectionTitle(symbol: "network", title: "Network",
-                              value: reading.network.map { $0.primary == nil ? "Not connected" : reading.networkName ?? "" },
-                              valueColor: Theme.textSecondary)
-            HStack(spacing: 10) {
-                PanelFigure(value: PanelText.rate(reading.network?.receiveRate), caption: "Receiving")
-                PanelFigure(value: PanelText.rate(reading.network?.sendRate), caption: "Sending")
-            }
-            if SpeedTest.isAvailable {
-                Divider()
-                speedTest
-            }
-        }
-    }
-
-    @ViewBuilder private var speedTest: some View {
-        let test = monitor.speedTest
-        switch test.state {
-        case .idle:
-            HStack(alignment: .center, spacing: 8) {
-                PanelNote("Apple’s networkQuality measures your connection against Apple’s servers, in about 20 "
-                    + "seconds.")
-                Spacer(minLength: 4)
-                Button("Test Speed") { test.run() }.controlSize(.small)
-            }
-        case .running:
-            HStack(spacing: 8) {
-                ProgressView().controlSize(.small)
-                PanelNote("Testing your connection… This takes about 20 seconds.")
-                Spacer(minLength: 0)
-            }
-        case let .done(result):
-            HStack(alignment: .top, spacing: 10) {
-                PanelFigure(value: result.download.map(SpeedTest.speed) ?? "–", caption: "Download speed")
-                PanelFigure(value: result.upload.map(SpeedTest.speed) ?? "–", caption: "Upload speed")
-            }
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                PanelNote(result.responsiveness.map { "Responsiveness: \(Int($0.rounded()).formatted()) round trips a minute. "
-                    + "Tested at \(result.finished.formatted(date: .omitted, time: .shortened))." }
-                    ?? "Tested at \(result.finished.formatted(date: .omitted, time: .shortened)).")
-                .help("Round trips a minute while the connection is busy: the more, the quicker it feels")
-                Spacer(minLength: 4)
-                Button("Test Again") { test.run() }.controlSize(.small)
-            }
-        case let .failed(reason):
-            HStack(alignment: .center, spacing: 8) {
-                PanelNote(reason, color: Theme.caution)
-                Spacer(minLength: 4)
-                Button("Try Again") { test.run() }.controlSize(.small)
-            }
-        }
-    }
-
-    // MARK: Batteries
-
-    private func battery(_ battery: BatterySnapshot) -> some View {
-        let low = battery.charge <= 20 && !battery.onPower
-        return PanelCard {
-            PanelSectionTitle(symbol: Self.batterySymbol(battery), title: "Battery", value: "\(battery.charge)%",
-                              valueColor: low ? Theme.caution : Theme.textPrimary)
-            SegmentBar(parts: [.init(value: Double(battery.charge), color: low ? Theme.caution : Theme.accent)],
-                       whole: 100)
-            PanelNote(Self.batteryState(battery))
-            PanelNote(Self.batteryCondition(battery),
-                      color: battery.condition == .serviceRecommended ? Theme.alarm : Theme.textSecondary)
+    static func networkSymbol(_ name: String?) -> String {
+        switch name?.lowercased() ?? "" {
+        case let name where name.contains("wi-fi"): "wifi"
+        case let name where name.contains("ethernet") || name.contains("thunderbolt"): "cable.connector"
+        default: "network"
         }
     }
 
@@ -480,6 +331,13 @@ struct MonitorPanelView: View {
         }
     }
 
+    /// The battery in a few words, for its tile.
+    static func batteryShort(_ battery: BatterySnapshot) -> String {
+        if battery.isCharging { return battery.minutesRemaining.map { "\(PanelText.briefMinutes($0)) to full" } ?? "Charging" }
+        if battery.onPower { return battery.charge >= 95 ? "Charged" : "On power" }
+        return battery.minutesRemaining.map { "\(PanelText.briefMinutes($0)) left" } ?? "On battery"
+    }
+
     static func batteryState(_ battery: BatterySnapshot) -> String {
         if battery.isCharging {
             return battery.minutesRemaining.map { "Charging: \(PanelText.minutes($0)) until full." } ?? "Charging."
@@ -489,41 +347,12 @@ struct MonitorPanelView: View {
             ?? "On battery. macOS is working out how long it will last."
     }
 
+    /// "Condition: Normal · 312 cycles · 91% of its first capacity", for the self-test.
     static func batteryCondition(_ battery: BatterySnapshot) -> String {
         var parts = ["Condition: \(battery.condition.title)"]
         if let cycles = battery.cycleCount { parts.append("\(cycles.formatted()) \(cycles == 1 ? "cycle" : "cycles")") }
         if let health = battery.health { parts.append("\(PanelText.percent(health)) of its first capacity") }
         return parts.joined(separator: " · ")
-    }
-
-    private var devices: some View {
-        PanelCard {
-            PanelSectionTitle(symbol: "keyboard.fill", title: "Device Batteries")
-            VStack(alignment: .leading, spacing: 5) {
-                ForEach(reading.devices) { device in
-                    let low = device.percent < settings.alerts.deviceBatteryPercent
-                    HStack(spacing: 7) {
-                        Image(systemName: Self.deviceSymbol(device.name))
-                            .font(.panel(11.5))
-                            .foregroundStyle(Theme.textSecondary)
-                            .frame(width: 16)
-                            .accessibilityHidden(true)
-                        Text(device.name).font(.panel(11.5)).foregroundStyle(Theme.textPrimary).lineLimit(1)
-                            .truncationMode(.middle)
-                        Spacer(minLength: 6)
-                        SegmentBar(parts: [.init(value: Double(device.percent), color: low ? Theme.caution : Theme.accent)],
-                                   whole: 100, height: 5)
-                            .frame(width: 44)
-                        Text("\(device.percent)%")
-                            .font(.panel(11).monospacedDigit())
-                            .foregroundStyle(low ? Theme.caution : Theme.textSecondary)
-                            .frame(width: 34, alignment: .trailing)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(device.name), \(device.percent)%")
-                }
-            }
-        }
     }
 
     static func deviceSymbol(_ name: String) -> String {
@@ -535,5 +364,151 @@ struct MonitorPanelView: View {
         if name.contains("controller") { return "gamecontroller" }
         if name.contains("pencil") { return "applepencil" }
         return "dot.radiowaves.left.and.right"
+    }
+}
+
+/// One of the panel's tiles: its icon, name and figure, and a small chart. A click shows its details beside the panel,
+/// or hides them again.
+struct PanelTile<Graphic: View>: View {
+    let symbol: String
+    var palette = TilePalette.teal
+    let title: String
+    let value: String
+    var valueColor = PanelLook.secondary
+    /// A figure in the corner, such as a battery's charge.
+    var badge: String?
+    var badgeColor = PanelLook.text
+    let selected: Bool
+    let action: () -> Void
+    @ViewBuilder var graphic: Graphic
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top, spacing: 10) {
+                    PanelIcon(symbol: symbol, palette: palette, size: 30)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title)
+                            .font(.system(size: 13.5, weight: .semibold))
+                            .foregroundStyle(PanelLook.text)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Text(value)
+                            .font(.system(size: 12).monospacedDigit())
+                            .foregroundStyle(valueColor)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    if let badge {
+                        Text(badge)
+                            .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(badgeColor)
+                    }
+                }
+                Spacer(minLength: 0)
+                graphic
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .contentShape(Rectangle())
+            .panelCard(raised: hovering || selected, ring: selected ? PanelLook.teal : nil)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(selected ? "Hide the details" : "Show more about \(title)")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([title, value, badge].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityHint(selected ? "Hides the details" : "Shows the details beside the panel")
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+/// The next thing worth doing, from the reasons behind Mac Health, one at a time: what it is, and the button that takes
+/// you there in TidyPaws. With more than one, arrows step through them.
+struct NextStepCard: View {
+    let monitor: MonitorModel
+    @State private var index = 0
+
+    var body: some View {
+        let reasons = monitor.verdict.reasons
+        let shown = reasons.isEmpty ? nil : reasons[min(index, reasons.count - 1)]
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Text("Next Step")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(PanelLook.text)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                if reasons.count > 1 { pager(count: reasons.count) }
+            }
+            HStack(alignment: .top, spacing: 14) {
+                PanelIcon(symbol: shown.map(Self.symbol) ?? "checkmark.seal.fill",
+                          palette: shown.map { $0.level == .needsAttention ? .coral : .amber } ?? .teal, size: 40)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(shown.map(Self.title) ?? "Nothing needs doing")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(PanelLook.text)
+                    Text(shown?.text ?? "There’s room on your startup disk, and nothing is waiting to be cleaned up or updated.")
+                        .font(.system(size: 12.5))
+                        .foregroundStyle(PanelLook.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let shown, let next = MonitorPanelView.nextStep(shown) {
+                        PawButton(next.title, look: .teal, compact: true) { monitor.onOpen(next.page) }
+                            .padding(.top, 8)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .panelCard()
+        }
+        .onChange(of: reasons.map(\.kind)) { index = 0 }
+    }
+
+    private func pager(count: Int) -> some View {
+        HStack(spacing: 2) {
+            Button { index = (index + count - 1) % count } label: { Image(systemName: "chevron.left") }
+                .accessibilityLabel("Previous")
+            Text("\(min(index, count - 1) + 1) of \(count)")
+                .font(.system(size: 12).monospacedDigit())
+                .foregroundStyle(PanelLook.secondary)
+                .frame(minWidth: 40)
+            Button { index = (index + 1) % count } label: { Image(systemName: "chevron.right") }
+                .accessibilityLabel("Next")
+        }
+        .buttonStyle(.borderless)
+        .font(.system(size: 12, weight: .semibold))
+        .foregroundStyle(PanelLook.text)
+    }
+
+    static func title(_ reason: HealthReason) -> String {
+        switch reason.kind {
+        case .lowSpace: "Make some room"
+        case .fullDiskAccess: "Let TidyPaws look everywhere"
+        case .battery: "Your battery needs servicing"
+        case .junk: "Junk to clear out"
+        case .trash: "The Trash is filling up"
+        case .updates: "Updates are waiting"
+        case .unusedApps: "Apps you don’t use"
+        case .uptime: "Time for a restart"
+        case .scan: "Time for a scan"
+        }
+    }
+
+    static func symbol(_ reason: HealthReason) -> String {
+        switch reason.kind {
+        case .lowSpace: "internaldrive.fill"
+        case .fullDiskAccess: "lock.fill"
+        case .battery: "battery.25percent"
+        case .junk: "sparkles"
+        case .trash: "trash.fill"
+        case .updates: "arrow.down.app.fill"
+        case .unusedApps: "square.grid.2x2.fill"
+        case .uptime: "arrow.clockwise"
+        case .scan: "magnifyingglass"
+        }
     }
 }

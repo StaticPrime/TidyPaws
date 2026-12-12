@@ -37,6 +37,12 @@ final class MonitorModel {
     private(set) var ejecting: Set<String> = []
     private(set) var problem: String?
     let speedTest = SpeedTest()
+    /// The last few minutes of readings while the panel is open, for its charts.
+    private(set) var history = MonitorHistory()
+    /// The tile whose details show beside the panel, if one does.
+    var detail: PanelSection? {
+        didSet { if detail != oldValue { onDetail(detail) } }
+    }
     /// How tall the panel's sections may grow before they scroll.
     var scrollHeight: CGFloat = 560
 
@@ -44,6 +50,8 @@ final class MonitorModel {
     @ObservationIgnored var onOpen: (String) -> Void = { _ in }
     @ObservationIgnored var onCheckForUpdates: () -> Void = {}
     @ObservationIgnored var onAbout: () -> Void = {}
+    /// Shows or hides the details beside the panel: set by the menu bar.
+    @ObservationIgnored var onDetail: (PanelSection?) -> Void = { _ in }
     /// Sends an alert as a notification, and takes back those that no longer stand: set by the Helper.
     @ObservationIgnored var tell: (MonitorAlert) -> Void = { _ in }
     @ObservationIgnored var withdraw: (Set<String>) -> Void = { _ in }
@@ -93,6 +101,7 @@ final class MonitorModel {
     /// Reads everything at once, then every 2 seconds while the panel is open. The first rates come half a second in.
     func panelOpened() {
         guard refreshing == nil else { return }
+        history = MonitorHistory()
         refreshing = Task { [weak self, sampler] in
             await sampler.restartRates()
             await self?.read(.panel)
@@ -108,6 +117,12 @@ final class MonitorModel {
         refreshing?.cancel()
         refreshing = nil
         problem = nil
+        detail = nil
+    }
+
+    /// Shows a tile's details beside the panel, or hides them when they're already showing.
+    func toggleDetail(_ section: PanelSection) {
+        detail = detail == section ? nil : section
     }
 
     private func read(_ scope: MonitorSampler.Scope) async {
@@ -129,6 +144,7 @@ final class MonitorModel {
             reading = kept
         } else {
             reading = new
+            history.record(new)
         }
         judge()
     }
@@ -290,14 +306,49 @@ final class MonitorModel {
     #if DEBUG
     /// For the panel's snapshots: made-up readings, shown as they are.
     func show(sample: MonitorReading, facts sampleFacts: HelperFacts, settings sampleSettings: TidySettings = TidySettings(),
-              problem sampleProblem: String? = nil) {
+              history sampleHistory: MonitorHistory = MonitorHistory(), problem sampleProblem: String? = nil) {
         settings = sampleSettings
         reading = sample
+        history = sampleHistory
         facts = sampleFacts
         problem = sampleProblem
         verdict = verdict(at: sample.readAt)
     }
     #endif
+}
+
+/// The panel's last few minutes of readings, one every 2 seconds while it's open, oldest first: what its charts draw.
+/// Kept only while the panel is open, in memory.
+nonisolated struct MonitorHistory: Sendable, Equatable {
+    /// Two minutes of readings.
+    static let length = 60
+
+    /// The processor's share busy with apps, and with macOS, from 0 to 1.
+    var apps: [Double] = []
+    var system: [Double] = []
+    /// Bytes a second.
+    var received: [Double] = []
+    var sent: [Double] = []
+    var read: [Double] = []
+    var written: [Double] = []
+
+    /// Adds what this reading knows. A rate is known only from a second reading on, so its line starts then.
+    mutating func record(_ reading: MonitorReading) {
+        if let cpu = reading.cpu, cpu.usage != nil {
+            Self.add(cpu.user ?? 0, to: &apps)
+            Self.add(cpu.system ?? 0, to: &system)
+        }
+        if let rate = reading.network?.receiveRate { Self.add(rate, to: &received) }
+        if let rate = reading.network?.sendRate { Self.add(rate, to: &sent) }
+        if let rate = reading.disk?.readRate { Self.add(rate, to: &read) }
+        if let rate = reading.disk?.writeRate { Self.add(rate, to: &written) }
+    }
+
+    private static func add(_ value: Double, to values: inout [Double]) {
+        guard value.isFinite else { return }
+        values.append(max(value, 0))
+        if values.count > length { values.removeFirst(values.count - length) }
+    }
 }
 
 /// The alerts sent and snoozed, kept between launches in the Helper's folder, readable only by the person.

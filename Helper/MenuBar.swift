@@ -1,8 +1,8 @@
 import AppKit
 import TidyPawsKit
 
-/// The broom in the menu bar. A click opens the panel (`MonitorPanelView`) with how the Mac stands and what it's doing;
-/// a right-click, or a Control-click, the menu.
+/// The broom in the menu bar. A click opens the panel (`MonitorPanelView`) with how the Mac stands and what it's doing,
+/// whose tiles open their details (`MonitorDetailView`) beside it; a right-click, or a Control-click, the menu.
 @MainActor
 final class MenuBar: NSObject {
     private let core: HelperCore
@@ -10,7 +10,11 @@ final class MenuBar: NSObject {
     private var item: NSStatusItem?
     /// The broom's look last drawn: the button is only touched when it changes.
     private var shown: String?
-    private lazy var panel = PanelWindow { [unowned self] in PanelHostingController.make(monitor) }
+    private lazy var panel = PanelWindow(content: { [unowned self] in
+        PanelHostingController.make(MonitorPanelView(monitor: monitor))
+    }, side: { [unowned self] in
+        PanelHostingController.make(MonitorDetailView(monitor: monitor))
+    })
     var onCheckForUpdates: () -> Void = {}
 
     init(core: HelperCore, monitor: MonitorModel) {
@@ -21,6 +25,10 @@ final class MenuBar: NSObject {
         panel.onClose = { [weak self] in
             self?.item?.button?.highlight(false)
             self?.monitor.panelClosed()
+        }
+        panel.onSideEscape = { [weak self] in self?.monitor.detail = nil }
+        monitor.onDetail = { [weak self] section in
+            if section == nil { self?.panel.closeSide() } else { self?.panel.showSide() }
         }
         monitor.onOpen = { [weak self] page in
             self?.closePanel()
