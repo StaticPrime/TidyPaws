@@ -513,13 +513,24 @@ enum Snapshots {
     }
 
     /// What the unused app keeps, in each kind TidyPaws groups by, some for every account.
-    /// Updates from a developer's feed, from Homebrew, one that updates itself and one only its app can install.
+    /// Updates from a developer's feed (one an installer inside a zip), from Homebrew, from the App Store, one that
+    /// updates itself and one only its app can install.
     private static func sampleUpdates(_ now: Date) -> AppUpdates {
         let notes = "<h2>New</h2><ul><li>Layers can be grouped and locked</li><li>Export is twice as fast</li></ul><p>Fixes a crash when opening very large files.</p>"
         return AppUpdates(checkedAt: now - 3 * 60, looked: 48, candidates: [
+            UpdateCandidate(appPath: "/Applications/Notes Pro.app", bundleID: "com.example.notespro", installedVersion: "3.1",
+                            availableVersion: "3.2", source: .appStore,
+                            releaseNotes: .text("Folders can be shared with your family.\nSyncing on slow networks no longer stalls.",
+                                                format: .plain),
+                            appStoreID: 1_234_567_890),
             UpdateCandidate(appPath: "/Applications/Quill.app", bundleID: "com.example.quill", installedVersion: "1.4",
                             availableVersion: "1.5", source: .sparkle(feed: URL(string: "https://example.com/quill.xml")!),
                             downloadURL: URL(string: "https://example.com/Quill-1.5.zip"), check: .unverifiable),
+            UpdateCandidate(appPath: "/Applications/Shieldline VPN.app", bundleID: "com.example.shieldline",
+                            installedVersion: "10.14.1", availableVersion: "10.17.1",
+                            source: .sparkle(feed: URL(string: "https://example.com/shieldline.xml")!),
+                            downloadURL: URL(string: "https://example.com/Shieldline-10.17.1.zip"), expectedSize: 262_000_000,
+                            check: .edDSA(signature: "x", publicKey: "y"), installsPackage: true),
             UpdateCandidate(appPath: "/Applications/Sketchpad Pro.app", bundleID: "com.example.sketchpad",
                             installedVersion: "4.2.1", availableVersion: "4.3",
                             source: .sparkle(feed: URL(string: "https://example.com/sketchpad.xml")!),
@@ -533,6 +544,7 @@ enum Snapshots {
                             installedVersion: "120.0", availableVersion: "121.0", source: .updatesItself,
                             summary: "Web browser"),
         ], appStoreApps: ["/Applications/Notes Pro.app", "/Applications/Weatherly.app"],
+        appStore: AppStoreAnswer(unanswered: ["/Applications/Weatherly.app"]),
         problems: [AppUpdates.Problem(appPath: "/Applications/Scan Utility.app", reason: "its server couldn’t be found")])
     }
 

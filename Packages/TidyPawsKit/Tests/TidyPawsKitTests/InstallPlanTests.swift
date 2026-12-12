@@ -11,10 +11,10 @@ struct InstallPlanTests {
     static func candidate(source: UpdateCandidate.Source = .sparkle(feed: URL(string: "https://example.com/a.xml")!),
                           url: String? = "https://example.com/PretendApp-2.0.dmg",
                           check: DownloadCheck = .edDSA(signature: "sig", publicKey: "key"),
-                          homebrew: Bool = false, package: Bool = false) -> UpdateCandidate {
+                          homebrew: Bool = false, package: Bool = false, storeID: Int? = nil) -> UpdateCandidate {
         UpdateCandidate(appPath: app, bundleID: "com.example.PretendApp", installedVersion: "1.9",
                         availableVersion: "2.0", source: source, downloadURL: url.flatMap(URL.init(string:)),
-                        check: check, isHomebrewInstalled: homebrew, installsPackage: package)
+                        check: check, isHomebrewInstalled: homebrew, installsPackage: package, appStoreID: storeID)
     }
 
     @Test("a download's kind is read from its name")
@@ -114,6 +114,73 @@ struct InstallPlanTests {
         #expect(plan.cleanup.isEmpty)
     }
 
+    @Test("a package inside a zip or disk image is copied out, checked and opened in Installer; the rest is tidied away")
+    func packageInside() throws {
+        let candidate = Self.candidate(url: "https://example.com/Pretend.zip", package: true)
+        let zip = try InstallPlan.make(for: candidate, archive: Self.work + "/Pretend.zip", kind: .zip,
+                                       workFolder: Self.work, stagingFolder: Self.staging)
+        let package = Self.work + "/Pretend App.pkg"
+        #expect(zip.steps == [
+            .checkDownload(file: Self.work + "/Pretend.zip", check: .edDSA(signature: "sig", publicKey: "key")),
+            .unpack(ToolCommand(program: "/usr/bin/ditto", arguments: ["-x", "-k", Self.work + "/Pretend.zip",
+                                                                        Self.work + "/unpacked"], timeout: 600),
+                    folder: Self.work + "/unpacked"),
+            .findPackage(folder: Self.work + "/unpacked", copyTo: package),
+            .checkPackage(ToolCommand(program: "/usr/sbin/pkgutil", arguments: ["--check-signature", package], timeout: 60),
+                          sameTeamAs: Self.app),
+            .open(ToolCommand(program: "/usr/bin/open", arguments: ["-b", "com.apple.installer", package], timeout: 30)),
+        ])
+        // The package itself is kept, for Installer; nothing is staged, as nothing is swapped.
+        #expect(zip.cleanup == [.removeFolder(path: Self.work + "/unpacked"), .removeFolder(path: Self.work + "/Pretend.zip")])
+        #expect(InstallPlan.opensInstaller(candidate, kind: .zip))
+        #expect(!InstallPlan.opensInstaller(Self.candidate(), kind: .zip))
+
+        let dmg = try InstallPlan.make(for: candidate, archive: Self.work + "/Pretend.dmg", kind: .dmg,
+                                       workFolder: Self.work, stagingFolder: Self.staging)
+        #expect(dmg.steps[1] == .mount(UpdateInstall.attach(Self.work + "/Pretend.dmg", at: Self.work + "/mount"),
+                                       mountPoint: Self.work + "/mount"))
+        #expect(dmg.steps[2] == .findPackage(folder: Self.work + "/mount", copyTo: package))
+        #expect(dmg.cleanup.first == .detach(UpdateInstall.detach(Self.work + "/mount")))
+        #expect(!dmg.steps.contains { if case .swap = $0 { true } else { false } })
+    }
+
+    @Test("the one installer package in what was unpacked is found, in a folder or two as NordVPN's is, never two of them, one in a bundle, Finder's __MACOSX copies, or one through a link")
+    func findPackage() throws {
+        let fixture = try Fixture()
+        let one = try fixture.folder("one")
+        let package = try fixture.file("one/NordVPN.pkg", bytes: 10)
+        try fixture.file("one/ReadMe.txt", bytes: 10)
+        #expect(UpdateInstall.findPackage(in: one) == package)
+
+        let two = try fixture.folder("two")
+        try fixture.file("two/A.pkg", bytes: 10)
+        try fixture.file("two/B.mpkg", bytes: 10)
+        #expect(UpdateInstall.findPackage(in: two) == nil, "which to open would be a guess")
+        try fixture.file("two-apart/A.pkg", bytes: 10)
+        try fixture.file("two-apart/More/B.pkg", bytes: 10)
+        #expect(UpdateInstall.findPackage(in: fixture.path("two-apart")) == nil, "one at the top and one further in")
+
+        // NordVPN's ZIP holds exports/NordVPN_Sideload.pkg, with Finder's copy of its resource fork beside it.
+        let nord = try fixture.file("nord/exports/NordVPN_Sideload.pkg", bytes: 10)
+        try fixture.file("nord/__MACOSX/exports/._NordVPN_Sideload.pkg", bytes: 10)
+        try fixture.file("nord/exports/.hidden.pkg", bytes: 10)
+        #expect(UpdateInstall.findPackage(in: fixture.path("nord")) == nord)
+        let twoIn = try fixture.file("two-in/Release/Installer/A.pkg", bytes: 10)
+        #expect(UpdateInstall.findPackage(in: fixture.path("two-in")) == twoIn)
+        try fixture.file("too-deep/a/b/c/A.pkg", bytes: 10)
+        #expect(UpdateInstall.findPackage(in: fixture.path("too-deep")) == nil)
+
+        let bundled = try fixture.folder("bundled")
+        try fixture.file("bundled/Pretend.app/Contents/Resources/Helper.pkg", bytes: 10)
+        try fixture.file("bundled/Old.pkg/Contents/Archive.pax", bytes: 10)
+        #expect(UpdateInstall.findPackage(in: bundled) == nil, "a bundle's insides, and an old folder-style package, aren't it")
+
+        let linked = try fixture.folder("linked")
+        try FileManager.default.createSymbolicLink(atPath: linked + "/A.pkg", withDestinationPath: package)
+        #expect(UpdateInstall.findPackage(in: linked) == nil)
+        #expect(UpdateInstall.findPackage(in: fixture.path("missing")) == nil)
+    }
+
     @Test("pkgutil's answer passes only for a Developer ID Installer of the installed app's team")
     func packageSigner() {
         let signed = """
@@ -153,15 +220,15 @@ struct InstallPlanTests {
         #expect(InstallPlan.problem(for: Self.candidate(check: .unverifiable)) == .notCheckable)
         #expect(InstallPlan.problem(for: Self.candidate(url: "http://example.com/a.dmg")) == .nothingToDownload)
         #expect(InstallPlan.problem(for: Self.candidate(url: nil)) == .nothingToDownload)
-        #expect(InstallPlan.problem(for: Self.candidate(url: "https://example.com/a.zip", package: true)) == .packageInArchive)
+        #expect(InstallPlan.problem(for: Self.candidate(url: "https://example.com/a.zip", package: true)) == nil)
         #expect(InstallPlan.problem(for: Self.candidate(url: "https://example.com/a.pkg", package: true)) == nil)
         #expect(throws: InstallPlan.Problem.notCheckable) {
             try InstallPlan.make(for: Self.candidate(check: .unverifiable), archive: Self.work + "/a.dmg", kind: .dmg,
                                  workFolder: Self.work, stagingFolder: Self.staging)
         }
-        #expect(throws: InstallPlan.Problem.packageInArchive) {
+        #expect(throws: InstallPlan.Problem.folderNotCheckable, "a package update that came as a folder") {
             try InstallPlan.make(for: Self.candidate(url: "https://example.com/a", package: true),
-                                 archive: Self.work + "/a", kind: .zip, workFolder: Self.work, stagingFolder: Self.staging)
+                                 archive: Self.work + "/a", kind: .app, workFolder: Self.work, stagingFolder: Self.staging)
         }
         #expect(throws: InstallPlan.Problem.notFullPath("work")) {
             try InstallPlan.make(for: Self.candidate(), archive: Self.work + "/a.dmg", kind: .dmg, workFolder: "work",
@@ -175,6 +242,10 @@ struct InstallPlanTests {
         let store = try InstallPlan.withoutDownload(for: Self.candidate(source: .appStore))
         #expect(store?.steps == [.open(ToolCommand(program: "/usr/bin/open", arguments: ["macappstore://showUpdatesPage"],
                                                    timeout: 30))])
+        // With its number from Apple, the app's own page, where its Update button is.
+        let page = try InstallPlan.withoutDownload(for: Self.candidate(source: .appStore, storeID: 497_799_835))
+        #expect(page?.steps == [.open(ToolCommand(program: "/usr/bin/open",
+                                                  arguments: ["macappstore://apps.apple.com/app/id497799835"], timeout: 30))])
         let itself = try InstallPlan.withoutDownload(for: Self.candidate(source: .updatesItself))
         #expect(itself?.steps == [.open(ToolCommand(program: "/usr/bin/open", arguments: [Self.app], timeout: 30))])
         let brew = try InstallPlan.withoutDownload(for: Self.candidate(source: .cask(token: "pretend-app"), homebrew: true),

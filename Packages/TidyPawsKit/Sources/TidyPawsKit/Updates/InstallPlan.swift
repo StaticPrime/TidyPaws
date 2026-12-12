@@ -70,6 +70,10 @@ public enum InstallStep: Codable, Sendable, Equatable {
     case findApp(folder: String, bundleID: String, name: String)
     /// Checks the app found against the one installed at `installed` (`CodeSignatureCheck`).
     case checkSigning(installed: String)
+    /// Finds the one installer package at the top of `folder` (`UpdateInstall.findPackage`), for an update that comes as
+    /// a package inside a disk image or archive, and copies it to `copyTo`, which is kept for Installer once the rest is
+    /// tidied away.
+    case findPackage(folder: String, copyTo: String)
     /// Asks the app to quit, and waits until it has.
     case quit(bundleID: String)
     /// Copies the app found to `path`, beside the installed copy on the same volume, keeping all of it as it is.
@@ -89,7 +93,7 @@ public enum InstallStep: Codable, Sendable, Equatable {
     case run(ToolCommand)
     /// Unmounts a disk image.
     case detach(ToolCommand)
-    /// Removes a folder TidyPaws made for this update.
+    /// Removes a folder, or a download, TidyPaws made for this update.
     case removeFolder(path: String)
 
     /// What's happening, in plain words, for the person watching.
@@ -100,6 +104,7 @@ public enum InstallStep: Codable, Sendable, Equatable {
         case .unpack: "Unpacking the download"
         case .findApp: "Finding the app"
         case .checkSigning: "Checking who signed the app"
+        case .findPackage: "Finding the installer"
         case .quit: "Quitting the app"
         case .stage: "Putting the new copy beside the old one"
         case .swap: "Swapping in the new copy"
@@ -130,8 +135,6 @@ public struct InstallPlan: Codable, Sendable, Equatable {
         case nothingToDownload
         /// Nothing about the download can be checked: a feed signed only with DSA, or not at all.
         case notCheckable
-        /// The download holds an installer package inside a disk image or archive.
-        case packageInArchive
         /// A downloaded app folder can't be checked against a signature or checksum, which are of files.
         case folderNotCheckable
         /// Homebrew installed the app, but its `brew` wasn't given.
@@ -144,7 +147,6 @@ public struct InstallPlan: Codable, Sendable, Equatable {
             case .nothingToDownload:
                 "There’s nothing TidyPaws can download for this update, so update it from inside the app."
             case .notCheckable: "TidyPaws can’t check this update is genuine, so update it from inside the app."
-            case .packageInArchive: "This update comes with its own installer, so update it from inside the app."
             case .folderNotCheckable: "This download can’t be checked against what its developer published."
             case .noHomebrew: "Homebrew installed this app, but TidyPaws can’t find Homebrew to update it."
             case let .notFullPath(path): "“\(path)” isn’t a full path."
@@ -167,7 +169,6 @@ public struct InstallPlan: Codable, Sendable, Equatable {
         guard needsDownload(candidate) else { return nil }
         guard let url = candidate.downloadURL, url.scheme?.lowercased() == "https" else { return .nothingToDownload }
         if candidate.check == .unverifiable { return .notCheckable }
-        if candidate.installsPackage, ArchiveKind(fileName: url.lastPathComponent) != .pkg { return .packageInArchive }
         return nil
     }
 
@@ -177,7 +178,7 @@ public struct InstallPlan: Codable, Sendable, Equatable {
     public static func withoutDownload(for candidate: UpdateCandidate, brew: String? = nil) throws -> InstallPlan? {
         switch candidate.source {
         case .appStore:
-            return InstallPlan(steps: [.open(UpdateInstall.open(["macappstore://showUpdatesPage"]))])
+            return InstallPlan(steps: [.open(UpdateInstall.open([candidate.appStorePage.absoluteString]))])
         case .updatesItself:
             return InstallPlan(steps: [.open(UpdateInstall.open([candidate.appPath]))])
         case let .cask(token) where candidate.isHomebrewInstalled:
@@ -194,8 +195,9 @@ public struct InstallPlan: Codable, Sendable, Equatable {
     /// the installed app (`UpdateInstall.stagingFolder`), where the new copy waits to be swapped in.
     ///
     /// The new copy is staged before the app is asked to quit, so it's closed only for the swap. A package is checked
-    /// and handed to Installer, which shows what it installs; its clean-up is left for later, as Installer still needs
-    /// it. An update that needs nothing downloaded has its plan from `withoutDownload` instead.
+    /// and handed to Installer, which shows what it installs; it's kept, as Installer still needs it. A package that
+    /// comes inside a disk image or archive is copied out first, so the rest can be tidied away. An update that needs
+    /// nothing downloaded has its plan from `withoutDownload` instead.
     public static func make(for candidate: UpdateCandidate, archive: String, kind: ArchiveKind, workFolder: String,
                             stagingFolder: String) throws -> InstallPlan {
         if let problem = problem(for: candidate) { throw problem }
@@ -204,8 +206,11 @@ public struct InstallPlan: Codable, Sendable, Equatable {
             throw Problem.notFullPath(path)
         }
         let check = InstallStep.checkDownload(file: archive, check: candidate.check)
-        if kind != .pkg, candidate.installsPackage { throw Problem.packageInArchive }
         let installedName = (candidate.appPath as NSString).lastPathComponent
+        if candidate.installsPackage, kind != .pkg {
+            return try packageInside(candidate, archive: archive, kind: kind, check: check, workFolder: workFolder,
+                                     name: (installedName as NSString).deletingPathExtension + ".pkg")
+        }
         let staged = (stagingFolder as NSString).appendingPathComponent(installedName)
         var steps: [InstallStep] = []
         var cleanup: [InstallStep] = []
@@ -237,6 +242,43 @@ public struct InstallPlan: Codable, Sendable, Equatable {
                   .swap(staged: staged, installed: candidate.appPath),
                   .trash(path: staged)]
         cleanup += [.removeFolder(path: stagingFolder), .removeFolder(path: workFolder)]
+        return InstallPlan(steps: steps, cleanup: cleanup)
+    }
+
+    /// Whether an update ends with Installer, which finishes it: a package, on its own or inside what was downloaded.
+    /// It needs no staging folder, and the app's version changes only once Installer is through.
+    public static func opensInstaller(_ candidate: UpdateCandidate, kind: ArchiveKind) -> Bool {
+        kind == .pkg || candidate.installsPackage
+    }
+
+    /// The plan for a package inside a disk image or archive, as Sparkle's `installationType` "package" sends it: the
+    /// download is checked, opened, and its one package copied out as `name` beside it, where it's checked and handed
+    /// to Installer as a package on its own is. What was unpacked, or mounted, and the download itself are tidied away.
+    private static func packageInside(_ candidate: UpdateCandidate, archive: String, kind: ArchiveKind,
+                                      check: InstallStep, workFolder: String, name: String) throws -> InstallPlan {
+        let package = (workFolder as NSString).appendingPathComponent(name)
+        let folder: String
+        var steps = [check]
+        var cleanup: [InstallStep] = []
+        switch kind {
+        case .dmg:
+            folder = (workFolder as NSString).appendingPathComponent("mount")
+            steps.append(.mount(UpdateInstall.attach(archive, at: folder), mountPoint: folder))
+            cleanup.append(.detach(UpdateInstall.detach(folder)))
+        case .zip:
+            folder = (workFolder as NSString).appendingPathComponent("unpacked")
+            steps.append(.unpack(UpdateInstall.unzip(archive, into: folder), folder: folder))
+        case .tar:
+            folder = (workFolder as NSString).appendingPathComponent("unpacked")
+            steps.append(.unpack(UpdateInstall.untar(archive, into: folder), folder: folder))
+        case .pkg, .app:
+            // A package on its own has its own plan; a folder has no signature or checksum to check.
+            throw Problem.folderNotCheckable
+        }
+        steps += [.findPackage(folder: folder, copyTo: package),
+                  .checkPackage(UpdateInstall.checkPackage(package), sameTeamAs: candidate.appPath),
+                  .open(UpdateInstall.open(["-b", "com.apple.installer", package]))]
+        cleanup += [.removeFolder(path: folder), .removeFolder(path: archive)]
         return InstallPlan(steps: steps, cleanup: cleanup)
     }
 }
@@ -285,6 +327,33 @@ public enum UpdateInstall {
     public static func packageIsFromTeam(pkgutilOutput: String, team: String?) -> Bool {
         guard let team, !team.isEmpty else { return false }
         return PackageSignature.parse(pkgutilOutput).isFromDeveloper(team: team)
+    }
+
+    /// The one installer package in `folder`: a file ending in .pkg or .mpkg, at the top or in a plain folder up to two
+    /// levels in (NordVPN's sits in `exports/`). Never through a link, inside an app or other bundle, or among the
+    /// `__MACOSX` copies of resource forks that a ZIP made in Finder holds. Nil when there's none, or more than one,
+    /// since then which to open would be a guess.
+    public static func findPackage(in folder: String) -> String? {
+        let bundles: Set<String> = ["app", "pkg", "mpkg", "bundle", "framework", "plugin", "appex", "xpc", "kext"]
+        var found: [String] = []
+        var folders = [folder]
+        for _ in 0 ..< 3 {
+            var inside: [String] = []
+            for folder in folders {
+                let names = ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).sorted()
+                for entry in names where !entry.hasPrefix(".") && entry != "__MACOSX" {
+                    let path = (folder as NSString).appendingPathComponent(entry)
+                    let type = (try? FileManager.default.attributesOfItem(atPath: path))?[.type] as? FileAttributeType
+                    if type == .typeRegular, ArchiveKind(fileName: entry) == .pkg {
+                        found.append(path)
+                    } else if type == .typeDirectory, !bundles.contains((entry as NSString).pathExtension.lowercased()) {
+                        inside.append(path)
+                    }
+                }
+            }
+            folders = inside
+        }
+        return found.count == 1 ? found[0] : nil
     }
 
     /// The app with `bundleID` in `folder` or a folder inside it, preferring one called `name`, then one at the top.

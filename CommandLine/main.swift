@@ -231,6 +231,16 @@ func run(_ arguments: [String]) async throws -> Int32 {
         }
         if !updates.appStoreApps.isEmpty {
             print("\n\(updates.appStoreApps.count) apps from the App Store, which updates them itself")
+            if let answer = updates.appStore {
+                if let problem = answer.problem {
+                    print(problem)
+                } else if !answer.unanswered.isEmpty {
+                    let names = answer.unanswered.map { (($0 as NSString).lastPathComponent as NSString).deletingPathExtension }
+                    print("Apple’s answer didn’t cover \(names.joined(separator: ", ")), which the App Store’s Updates page shows")
+                }
+            } else {
+                print("Apple wasn’t asked about them: Settings ▸ General has it off")
+            }
         }
         if let problem = updates.catalogProblem { print("\n\(problem)") }
         for problem in updates.problems { print("  Couldn’t check \(problem.appName): \(problem.reason)") }

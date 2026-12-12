@@ -7,8 +7,10 @@ extension HelperCore {
     /// Where downloaded updates and Homebrew's catalog are kept: caches, which macOS may clear.
     var updatesFolder: String { environment.home + "/Library/Caches/" + TidyIdentifiers.app + "/AppUpdates" }
 
+    /// Asks Apple about the App Store's apps only when the person hasn't turned that off.
     func updateChecker() -> UpdateChecker {
-        UpdateChecker(catalogStore: CaskCatalogStore(folder: updatesFolder + "/Homebrew"))
+        UpdateChecker(catalogStore: CaskCatalogStore(folder: updatesFolder + "/Homebrew"),
+                      appStore: settings.asksAppStore ? AppStoreLookup() : nil)
     }
 
     /// Checks every app in the places apps are installed, as one piece of work the window shows as it goes.
@@ -91,10 +93,11 @@ extension HelperCore {
                 try? FileManager.default.removeItem(atPath: staging)
                 throw error
             }
-            if kind == .pkg { try? FileManager.default.removeItem(atPath: staging) }
+            let installer = InstallPlan.opensInstaller(candidate, kind: kind)
+            if installer { try? FileManager.default.removeItem(atPath: staging) }
             try await runner.run(plan, progress: report)
             // A package is Installer's to finish.
-            if kind == .pkg { return UpdateOutcome(appPath: candidate.appPath) }
+            if installer { return UpdateOutcome(appPath: candidate.appPath) }
             return UpdateOutcome(appPath: candidate.appPath, version: UpdatableApp.read(candidate.appPath)?.displayVersion)
         } catch let problem as InstallPlan.Problem {
             return failed(problem.description)

@@ -11,6 +11,8 @@ public struct TidySettings: Codable, Sendable, Equatable {
     public var schedule = ScanSchedule()
     /// Whether the Helper notices apps being removed, and says what each left behind. It only says so.
     public var watchesApps = true
+    /// Whether checking for updates asks Apple which App Store apps have newer versions, telling it their bundle IDs.
+    public var asksAppStore = true
     /// Items, folders and apps the person asked TidyPaws to leave alone: never offered again, by any tool.
     public var ignored: [String] = []
     /// Where Clutter looks: the home folder when nil, or a folder or drive the person chose.
@@ -37,6 +39,7 @@ public struct TidySettings: Codable, Sendable, Equatable {
         showsMenuBarIcon = try container.decodeIfPresent(Bool.self, forKey: .showsMenuBarIcon) ?? defaults.showsMenuBarIcon
         schedule = try container.decodeIfPresent(ScanSchedule.self, forKey: .schedule) ?? defaults.schedule
         watchesApps = try container.decodeIfPresent(Bool.self, forKey: .watchesApps) ?? defaults.watchesApps
+        asksAppStore = (try? container.decodeIfPresent(Bool.self, forKey: .asksAppStore)) ?? defaults.asksAppStore
         ignored = try container.decodeIfPresent([String].self, forKey: .ignored) ?? defaults.ignored
         clutterFolder = try container.decodeIfPresent(String.self, forKey: .clutterFolder)
         largeFileMinimum = try container.decodeIfPresent(Int64.self, forKey: .largeFileMinimum) ?? defaults.largeFileMinimum

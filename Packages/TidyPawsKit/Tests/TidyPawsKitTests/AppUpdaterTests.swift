@@ -154,6 +154,88 @@ struct AppUpdaterTests {
     }
 }
 
+extension AppUpdaterTests {
+    /// What pkgutil says of a package signed for distribution by the pretend app's team.
+    static let signedPackage = """
+    Package "Pretend App.pkg":
+       Status: signed by a developer certificate issued by Apple for distribution
+       Notarization: trusted by the Apple notary service
+       Certificate Chain:
+        1. Developer ID Installer: Example Ltd (ABCDE12345)
+           Expires: 2031-01-01 00:00:00 +0000
+        2. Developer ID Certification Authority
+    """
+
+    /// A zip packed as Sparkle's tools pack one, with what's in `names` at its top, and the plan for installing from it.
+    static func packageUpdate(_ pretend: Pretend, names: [String]) throws -> (plan: InstallPlan, work: String) {
+        for name in names { try pretend.fixture.file("Built/" + name, bytes: 2048) }
+        let work = try pretend.fixture.folder("Work")
+        let archive = work + "/Pretend.zip"
+        let packed = Pretend.processes.run(ToolCommand(program: "/usr/bin/ditto",
+                                                       arguments: ["-c", "-k", pretend.fixture.path("Built"), archive],
+                                                       timeout: 60))
+        #expect(packed.succeeded)
+        let candidate = UpdateCandidate(appPath: pretend.installed, bundleID: "com.example.PretendApp",
+                                        installedVersion: "1.9", availableVersion: "2.0",
+                                        source: .sparkle(feed: URL(string: "https://example.com/a.xml")!),
+                                        downloadURL: URL(string: "https://example.com/Pretend.zip"),
+                                        check: .codeSignatureOnly, installsPackage: true)
+        let plan = try InstallPlan.make(for: candidate, archive: archive, kind: .zip, workFolder: work,
+                                        stagingFolder: pretend.staging)
+        return (plan, work)
+    }
+
+    /// Runs ditto for real; answers for pkgutil, and notes what Installer would have been opened with, without opening it.
+    static func packageRunner(opened: Steps) -> UpdateRunner {
+        let commands = CommandRunner { command in
+            switch command.program {
+            case "/usr/sbin/pkgutil": return CommandOutcome(status: 0, output: signedPackage)
+            case "/usr/bin/open":
+                opened.add(command.arguments.joined(separator: " "))
+                return CommandOutcome(status: 0)
+            default: return Pretend.processes.run(command)
+            }
+        }
+        return UpdateRunner(runner: commands, quit: { _ in false }, checkSigning: { _, _ in nil },
+                            team: { _ in "ABCDE12345" })
+    }
+
+    @Test("An installer inside a zip is unpacked, copied out, checked and handed to Installer, and the rest tidied away")
+    func packageInZip() async throws {
+        // At the top, and as NordVPN's ZIP holds it: exports/NordVPN_Sideload.pkg.
+        for names in [["Pretend App Installer.pkg", "ReadMe.txt"], ["exports/Pretend_Sideload.pkg"]] {
+            let pretend = try Pretend()
+            let (plan, work) = try Self.packageUpdate(pretend, names: names)
+            let opened = Steps()
+            try await Self.packageRunner(opened: opened).run(plan)
+            let package = work + "/Pretend App.pkg"
+            #expect(FileManager.default.fileExists(atPath: package))
+            #expect(opened.all == ["-b com.apple.installer " + package])
+            #expect(!FileManager.default.fileExists(atPath: work + "/unpacked"))
+            #expect(!FileManager.default.fileExists(atPath: work + "/Pretend.zip"))
+            // Installer puts the new version in, not TidyPaws: the app wasn't quit or touched.
+            #expect(pretend.installedVersion == "1.9")
+        }
+    }
+
+    @Test("A zip with no installer, or two, opens nothing")
+    func packageMissing() async throws {
+        for names in [["ReadMe.txt"], ["A.pkg", "B.pkg"]] {
+            let pretend = try Pretend()
+            let (plan, work) = try Self.packageUpdate(pretend, names: names)
+            let opened = Steps()
+            do {
+                try await Self.packageRunner(opened: opened).run(plan)
+                Issue.record("A zip holding \(names) was installed")
+            } catch let failure as UpdateRunner.Failure {
+                #expect(failure.step == "Finding the installer")
+            }
+            #expect(opened.all.isEmpty)
+            #expect(!FileManager.default.fileExists(atPath: work + "/unpacked"))
+        }
+    }
+}
+
 /// The steps a plan said it was on, in order.
 final class Steps: @unchecked Sendable {
     private let lock = NSLock()

@@ -106,14 +106,15 @@ struct UpdateCandidateTests {
         #expect(unsigned.availableVersion == "1.9" && unsigned.check == DownloadCheck.unverifiable)
     }
 
-    @Test("a release whose download holds an installer package inside an archive is left to the app")
+    @Test("a release whose download holds an installer package inside an archive is installed through Installer")
     func packaged() throws {
         let item = AppcastItem(version: "2000", downloadURL: URL(string: "https://example.com/a.zip"),
                                edSignature: "sig==", installationType: "package")
         let candidate = try #require(UpdateFinder.candidate(for: Self.sparkleApp(), item: item,
                                                             feed: Self.sparkleApp().feed!))
         #expect(candidate.installsPackage)
-        #expect(InstallPlan.problem(for: candidate) == .packageInArchive)
+        #expect(InstallPlan.problem(for: candidate) == nil)
+        #expect(InstallPlan.opensInstaller(candidate, kind: .zip))
     }
 
     @Test("other apps are matched to a cask by file name and compared by their short version, with its checksum")

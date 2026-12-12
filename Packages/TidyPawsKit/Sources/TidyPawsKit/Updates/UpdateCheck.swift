@@ -1,7 +1,7 @@
 import Foundation
 
-/// What the last check for app updates found: each update on offer, the App Store's apps (which the App Store updates),
-/// and the apps whose own feed couldn't be read.
+/// What the last check for app updates found: each update on offer, the App Store's apps (which the App Store updates)
+/// and what Apple said of them, and the apps whose own feed couldn't be read.
 public struct AppUpdates: Codable, Sendable, Equatable {
     /// An app whose updates couldn't be checked, and why.
     public struct Problem: Codable, Sendable, Equatable {
@@ -21,8 +21,10 @@ public struct AppUpdates: Codable, Sendable, Equatable {
     public var looked: Int
     /// The updates on offer, by app name.
     public var candidates: [UpdateCandidate]
-    /// The App Store's apps, by path: it updates them, and TidyPaws asks Apple nothing about them.
+    /// The App Store's apps, by path: it updates them. Those Apple says have a newer version are among `candidates`.
     public var appStoreApps: [String]
+    /// What Apple said about the App Store's apps; nil when it wasn't asked, as Settings ▸ General can choose.
+    public var appStore: AppStoreAnswer?
     public var problems: [Problem]
     /// Why Homebrew's catalog couldn't be read, when it couldn't: then only apps with a feed of their own were checked.
     public var catalogProblem: String?
@@ -30,11 +32,13 @@ public struct AppUpdates: Codable, Sendable, Equatable {
     public var isPartial: Bool
 
     public init(checkedAt: Date = Date(), looked: Int = 0, candidates: [UpdateCandidate] = [], appStoreApps: [String] = [],
-                problems: [Problem] = [], catalogProblem: String? = nil, isPartial: Bool = false) {
+                appStore: AppStoreAnswer? = nil, problems: [Problem] = [], catalogProblem: String? = nil,
+                isPartial: Bool = false) {
         self.checkedAt = checkedAt
         self.looked = looked
         self.candidates = candidates
         self.appStoreApps = appStoreApps
+        self.appStore = appStore
         self.problems = problems
         self.catalogProblem = catalogProblem
         self.isPartial = isPartial
@@ -95,12 +99,15 @@ public enum UpdateActivity {
     }
 }
 
-/// Checks every app for updates, online: Homebrew's catalog at most once a day, and the Sparkle feed of each app that
-/// names one, a few at a time. Nothing about the Mac is sent: each feed gets the plain request the app's own updater
-/// makes, and the catalog is the same file for everyone.
+/// Checks every app for updates, online: Homebrew's catalog at most once a day, the Sparkle feed of each app that
+/// names one, a few at a time, and, when it's given a lookup, Apple about the App Store's apps. Nothing else about the
+/// Mac is sent: each feed gets the plain request the app's own updater makes, the catalog is the same file for
+/// everyone, and Apple is told only which App Store apps these are.
 public struct UpdateChecker: Sendable {
     public var catalogStore: CaskCatalogStore
     public var appcasts: AppcastFetcher
+    /// Asks Apple about the App Store's apps; nil to leave them to the App Store unasked.
+    public var appStore: AppStoreLookup?
     public var system: String
     public var isAppleSilicon: Bool
     public var caskPrefixes: [String]
@@ -108,10 +115,12 @@ public struct UpdateChecker: Sendable {
     public var width: Int
 
     public init(catalogStore: CaskCatalogStore, appcasts: AppcastFetcher = AppcastFetcher(),
-                system: String = UpdateFinder.systemVersion, isAppleSilicon: Bool = UpdateFinder.isAppleSilicon,
-                caskPrefixes: [String] = CaskCatalog.prefixes, width: Int = 6) {
+                appStore: AppStoreLookup? = nil, system: String = UpdateFinder.systemVersion,
+                isAppleSilicon: Bool = UpdateFinder.isAppleSilicon, caskPrefixes: [String] = CaskCatalog.prefixes,
+                width: Int = 6) {
         self.catalogStore = catalogStore
         self.appcasts = appcasts
+        self.appStore = appStore
         self.system = system
         self.isAppleSilicon = isAppleSilicon
         self.caskPrefixes = caskPrefixes
@@ -125,7 +134,8 @@ public struct UpdateChecker: Sendable {
     public func check(_ apps: [UpdatableApp], now: Date = Date(), progress: @Sendable (String, Int) -> Void = { _, _ in },
                       shouldStop: @Sendable () -> Bool = { false }) async -> AppUpdates {
         var updates = AppUpdates(checkedAt: now, looked: apps.count)
-        updates.appStoreApps = apps.filter(\.isFromAppStore).map(\.path).sorted()
+        let storeApps = apps.filter(\.isFromAppStore)
+        updates.appStoreApps = storeApps.map(\.path).sorted()
         let others = apps.filter { !$0.isFromAppStore }
         var catalog: CaskCatalog?
         do {
@@ -165,10 +175,38 @@ public struct UpdateChecker: Sendable {
                 updates.candidates.append(candidate)
             }
         }
+        if let appStore, !storeApps.isEmpty, !shouldStop() {
+            let answer = await Self.ask(appStore, about: storeApps, system: system)
+            updates.candidates += answer.candidates
+            updates.appStore = answer.answer
+        }
         updates.candidates.sort { $0.appName.localizedStandardCompare($1.appName) == .orderedAscending }
         updates.problems.sort { $0.appName.localizedStandardCompare($1.appName) == .orderedAscending }
         updates.isPartial = shouldStop()
         return updates
+    }
+
+    /// Asks Apple about the App Store's apps, in one request for every hundred: the updates it has for them as Mac
+    /// apps, and which it said nothing about.
+    static func ask(_ lookup: AppStoreLookup, about apps: [UpdatableApp],
+                    system: String) async -> (candidates: [UpdateCandidate], answer: AppStoreAnswer) {
+        let releases: [String: AppStoreLookup.Release]
+        do {
+            releases = try await lookup.releases(for: apps.map(\.bundleID))
+        } catch {
+            return ([], AppStoreAnswer(problem: "Apple couldn’t be asked about the App Store’s apps (\(words(for: error))), so the App Store’s own Updates page is the place to look."))
+        }
+        var candidates: [UpdateCandidate] = []
+        var answer = AppStoreAnswer()
+        for app in apps {
+            guard let release = releases[app.bundleID.lowercased()] else {
+                answer.unanswered.append(app.path)
+                continue
+            }
+            if let candidate = UpdateFinder.candidate(for: app, release: release, system: system) { candidates.append(candidate) }
+        }
+        answer.unanswered.sort()
+        return (candidates, answer)
     }
 
     /// An error in a few plain words.
@@ -283,6 +321,13 @@ public struct UpdateRunner: Sendable {
         case let .checkSigning(installed):
             guard let found else { throw fail("there’s no app to check") }
             if let problem = checkSigning(found, installed) { throw fail(problem.description) }
+        case let .findPackage(folder, copyTo):
+            guard let package = UpdateInstall.findPackage(in: folder) else {
+                throw fail("the download doesn’t hold exactly one installer")
+            }
+            try? FileManager.default.removeItem(atPath: copyTo)
+            // On APFS this is a clone, so it takes no more space.
+            try FileManager.default.copyItem(atPath: package, toPath: copyTo)
         case let .stage(path):
             guard let found else { throw fail("there’s no app to copy") }
             // ditto keeps everything the app is made of as it is: links, permissions and extended attributes.

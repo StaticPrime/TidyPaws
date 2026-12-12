@@ -72,8 +72,7 @@ public struct UpdateCandidate: Codable, Sendable, Equatable, Identifiable {
         case sparkle(feed: URL)
         /// Homebrew's cask `token`.
         case cask(token: String)
-        /// The App Store, which installs its own apps' updates: TidyPaws opens its Updates page and asks Apple
-        /// nothing about the app.
+        /// The App Store, which installs its own apps' updates: TidyPaws opens the app's page there, where Update is.
         case appStore
         /// An app Homebrew says updates itself: TidyPaws opens it, so it can.
         case updatesItself
@@ -85,6 +84,8 @@ public struct UpdateCandidate: Codable, Sendable, Equatable, Identifiable {
     public var installedVersion: String
     /// The version on offer; nil when only the App Store knows it.
     public var availableVersion: String?
+    /// The App Store's number for the app, from Apple's lookup, which its page in the App Store is found by.
+    public var appStoreID: Int?
     public var source: Source
     /// The archive to download: an https address, or nil when there's nothing for TidyPaws to download.
     public var downloadURL: URL?
@@ -102,7 +103,7 @@ public struct UpdateCandidate: Codable, Sendable, Equatable, Identifiable {
     public init(appPath: String, bundleID: String, installedVersion: String, availableVersion: String?,
                 source: Source, downloadURL: URL? = nil, expectedSize: Int64? = nil,
                 check: DownloadCheck = .unverifiable, releaseNotes: ReleaseNotes? = nil, summary: String? = nil,
-                isHomebrewInstalled: Bool = false, installsPackage: Bool = false) {
+                isHomebrewInstalled: Bool = false, installsPackage: Bool = false, appStoreID: Int? = nil) {
         self.appPath = appPath
         self.bundleID = bundleID
         self.installedVersion = installedVersion
@@ -115,6 +116,13 @@ public struct UpdateCandidate: Codable, Sendable, Equatable, Identifiable {
         self.summary = summary
         self.isHomebrewInstalled = isHomebrewInstalled
         self.installsPackage = installsPackage
+        self.appStoreID = appStoreID
+    }
+
+    /// The app's page in the App Store, where its Update button is, or the App Store's Updates page when its number
+    /// isn't known.
+    public var appStorePage: URL {
+        URL(string: appStoreID.map { "macappstore://apps.apple.com/app/id\($0)" } ?? "macappstore://showUpdatesPage")!
     }
 
     /// The app's name, from its file name.

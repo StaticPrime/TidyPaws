@@ -288,6 +288,12 @@ enum HelperSelfTest {
         for candidate in offered.prefix(8) {
             print("  \(candidate.appName) \(candidate.installedVersion) → \(candidate.availableVersion ?? "?")")
         }
+        // What asking Apple about the App Store's apps would send, without sending it.
+        let store = apps.filter(\.isFromAppStore)
+        let requests = AppStoreLookup.requests(for: store.map(\.bundleID), country: AppStoreLookup.country())
+        let sends = Set(requests.flatMap { URLComponents(url: $0.url!, resolvingAgainstBaseURL: false)?.queryItems ?? [] }.map(\.name))
+        print("  App Store: \(store.count) apps, asked about in \(requests.count) request\(requests.count == 1 ? "" : "s") to "
+            + "\(AppStoreLookup.address.host ?? "?"), sending only \(sends.sorted().joined(separator: " and "))")
     }
 
     /// What the app watcher works out when an app goes, with a pretend app in a pretend home folder: it's gone, with what

@@ -43,6 +43,12 @@ private struct GeneralSettings: View {
                     .font(.callout)
                     .foregroundStyle(Theme.textSecondary)
             }
+            Section {
+                Toggle("Ask Apple which App Store apps have updates", isOn: setting(\.asksAppStore))
+                Text("When the Updater checks, TidyPaws sends Apple’s public App Store lookup the bundle IDs of your apps from the App Store, without your Apple ID, and lists those with newer versions. The App Store still installs them.")
+                    .font(.callout)
+                    .foregroundStyle(Theme.textSecondary)
+            }
             ScheduleSettings(model: model)
             Section {
                 LabeledContent("Full Disk Access") {

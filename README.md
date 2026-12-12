@@ -79,12 +79,16 @@ TidyPaws is in early development and has no release yet. It needs a Mac with App
     what the app left waits in Leftovers until you choose Clean. You can turn this off in Settings.
   - **Updater:** newer versions of your apps. An app with a Sparkle feed is checked against that feed only, the way
     its own updater would; other apps are matched by name to Homebrew's public list of apps, which TidyPaws downloads
-    whole at most once a day. App Store apps are left to the App Store, and apps that update themselves are only
-    opened. Before anything is opened, a download is checked against its developer's EdDSA signature or Homebrew's
-    checksum, and the new copy must be signed by the same developer as the one installed, and notarized. It's staged
-    beside the old one, swapped in while the app is closed, and the old copy goes to the Trash. Apps Homebrew installed
-    are updated with `brew upgrade`, and installer packages are handed to Installer once they're shown to come from
-    the app's developer. Updates are checked only when you open the Updater or ask, and installed only when you choose.
+    whole at most once a day. For apps from the App Store, TidyPaws asks Apple's public App Store lookup which have
+    newer versions (you can turn this off in Settings), and **Update in App Store** opens the app's page there, since
+    only the App Store can install them. Apple answers for an app sold for iPhone and iPad too with the iPhone
+    version, so those are left to the App Store's Updates page. Apps that update themselves are only opened. Before
+    anything is opened, a download is checked against its developer's EdDSA signature or Homebrew's checksum, and the
+    new copy must be signed by the same developer as the one installed, and notarized. It's staged beside the old one,
+    swapped in while the app is closed, and the old copy goes to the Trash. Apps Homebrew installed are updated with
+    `brew upgrade`, and installer packages, on their own or inside a zip or disk image, are handed to Installer once
+    they're shown to come from the app's developer. Updates are checked only when you open the Updater or ask, and
+    installed only when you choose.
   - PuggleSoft's apps, which remove themselves with Help ▸ Uninstall, and password managers are left alone.
 - **Clutter** looks through your own files, in your home folder or any folder or drive you choose, and you pick what
   goes. Everything you pick goes to the Trash, and nothing is ticked except the leftovers of downloads. It never looks
@@ -193,8 +197,10 @@ protecting it, through macOS and nowhere else. It connects only to:
 - GitHub, to look for new versions of itself;
 - Apple's networkQuality servers, only when you click Test Speed in the menu bar;
 - and, when you use the Updater: Homebrew's public list of apps (`formulae.brew.sh`), the same file for everyone, at
-  most once a day; each app's own update feed, with the same plain request the app itself makes; and the download of
-  an update you choose to install, from where its developer or Homebrew says it is.
+  most once a day; each app's own update feed, with the same plain request the app itself makes; Apple's public App
+  Store lookup (`itunes.apple.com`), told the bundle IDs of your apps from the App Store and your Mac's region, but not
+  your Apple ID, unless you turn it off in Settings ▸ General; and the download of an update you choose to install,
+  from where its developer or Homebrew says it is.
 
 ## How it's put together
 

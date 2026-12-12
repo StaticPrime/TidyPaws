@@ -3,7 +3,8 @@ import TidyPawsKit
 
 /// The Updater, in Applications: every app with a newer version, where it comes from and what's new, to update one at
 /// a time or all together. TidyPaws downloads only what its developer or Homebrew published, checks it, and swaps the
-/// new copy in while the app is closed; the App Store and apps that update themselves are only opened.
+/// new copy in while the app is closed, or hands its installer to Installer; the App Store and apps that update
+/// themselves are only opened.
 struct UpdaterPanel: View {
     let model: AppModel
 
@@ -26,7 +27,9 @@ struct UpdaterPanel: View {
                 ContentUnavailableView {
                     Label("Not Checked Yet", systemImage: Tool.updater.symbol)
                 } description: {
-                    Text("TidyPaws asks each app’s developer, and Homebrew’s list of apps, for newer versions. Nothing about your Mac is sent.")
+                    Text(model.settings.asksAppStore
+                         ? "TidyPaws asks each app’s developer, and Homebrew’s list of apps, for newer versions, and Apple about your apps from the App Store. Nothing else about your Mac is sent."
+                         : "TidyPaws asks each app’s developer, and Homebrew’s list of apps, for newer versions. Nothing about your Mac is sent.")
                 } actions: {
                     Button("Check for Updates") { model.checkAppUpdates() }
                 }
@@ -53,7 +56,20 @@ struct UpdaterPanel: View {
                           + (updated.count == 1 ? ". The old copy is in the Trash." : ". The old copies are in the Trash."),
                       color: Theme.accentText)
         }
+        // Updates handed to Installer, which finishes them.
+        let handed = outcomes.filter { outcome in
+            outcome.problem == nil && outcome.version == nil && model.appUpdates?.candidate(outcome.appPath)?.installsPackage == true
+        }
+        if !handed.isEmpty {
+            PanelNote(symbol: "shippingbox",
+                      text: "Installer is open for " + Words.list(handed.map { UpdateWords.name($0.appPath) })
+                          + ". Finish there, then check again.",
+                      color: Theme.accentText)
+        }
         if let problem = model.appUpdates?.catalogProblem {
+            PanelNote(symbol: "wifi.exclamationmark", text: problem)
+        }
+        if let problem = model.appUpdates?.appStore?.problem {
             PanelNote(symbol: "wifi.exclamationmark", text: problem)
         }
         if let updates = model.appUpdates, updates.isPartial {
@@ -79,7 +95,7 @@ struct UpdaterPanel: View {
                     UpdateRow(model: model, candidate: candidate, outcome: model.updateOutcomes[candidate.appPath])
                     Divider().padding(.leading, 76)
                 }
-                if !updates.appStoreApps.isEmpty { AppStoreRow(count: updates.appStoreApps.count) }
+                if !updates.appStoreApps.isEmpty { AppStoreRow(updates: updates) }
                 if !updates.problems.isEmpty { ProblemsRow(problems: updates.problems) }
             }
             .padding(.vertical, 6)
@@ -92,7 +108,10 @@ struct UpdaterPanel: View {
             Image(systemName: Tool.updater.symbol).foregroundStyle(Theme.accentText)
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(Words.count(installable.count, "update")) TidyPaws can install").font(.headline)
-                Text("Each app quits while its new version goes in.").font(.callout).foregroundStyle(Theme.textSecondary)
+                Text(installable.contains(where: \.installsPackage)
+                     ? "Each app quits while its new version goes in, or Installer opens for those with their own installer."
+                     : "Each app quits while its new version goes in.")
+                    .font(.callout).foregroundStyle(Theme.textSecondary)
             }
             Spacer()
             PawButton(installable.count == 1 ? "Update" : "Update All", symbol: "arrow.down.circle.fill", look: .teal) {
@@ -213,19 +232,28 @@ private struct UpdateRow: View {
                 Button("Open App") { NSWorkspace.shared.open(URL(fileURLWithPath: candidate.appPath)) }
                 Text("It updates itself once it’s open.").font(.caption).foregroundStyle(Theme.textSecondary)
             }
+        } else if candidate.source == .appStore {
+            VStack(alignment: .trailing, spacing: 4) {
+                Button("Update in App Store") { NSWorkspace.shared.open(candidate.appStorePage) }
+                    .help("Opens \(candidate.appName)’s page in the App Store, where its Update button is")
+                Text("The App Store installs it.").font(.caption).foregroundStyle(Theme.textSecondary)
+            }
         } else {
             Button(outcome?.problem == nil ? "Update" : "Try Again") { model.install([candidate]) }
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.accent)
                 .disabled(busy)
-                .help("Downloads it, checks it’s from \(candidate.appName)’s developer, then quits \(candidate.appName) and puts the new version in")
+                .help(candidate.installsPackage
+                      ? "Downloads it, checks it’s from \(candidate.appName)’s developer, then opens its installer"
+                      : "Downloads it, checks it’s from \(candidate.appName)’s developer, then quits \(candidate.appName) and puts the new version in")
         }
     }
 }
 
-/// The App Store's apps: it updates them, and TidyPaws asks Apple nothing about them.
+/// The App Store's apps: it updates them. Those Apple said have a newer version are listed above; this says what
+/// Apple's answer didn't cover, or that Apple wasn't asked.
 private struct AppStoreRow: View {
-    let count: Int
+    let updates: AppUpdates
 
     var body: some View {
         HStack(spacing: 14) {
@@ -234,18 +262,35 @@ private struct AppStoreRow: View {
                 .foregroundStyle(Theme.accentText)
                 .frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(Words.count(count, "app")) from the App Store").font(.headline)
-                Text("The App Store updates them itself. TidyPaws doesn’t ask Apple about them.")
+                Text("\(Words.count(updates.appStoreApps.count, "app")) from the App Store").font(.headline)
+                Text(Self.words(updates))
                     .font(.callout)
                     .foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
-            Button("Open App Store") {
+            Button("Open App Store Updates") {
                 if let url = URL(string: "macappstore://showUpdatesPage") { NSWorkspace.shared.open(url) }
             }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
+    }
+}
+
+extension AppStoreRow {
+    /// What Apple said about the App Store's apps, or that it wasn't asked.
+    static func words(_ updates: AppUpdates) -> String {
+        guard let answer = updates.appStore else {
+            return "The App Store updates them itself. To see which have updates here, turn on “Ask Apple which App Store apps have updates” in Settings ▸ General."
+        }
+        if answer.problem != nil { return "The App Store updates them itself, and its Updates page shows which have updates." }
+        let newer = updates.candidates.filter { $0.source == .appStore }.count
+        let found = newer == 0 ? "Apple says none has an update."
+            : newer == 1 ? "Apple says one has an update, listed above." : "Apple says \(newer) have updates, listed above."
+        guard !answer.unanswered.isEmpty else { return found + " The App Store installs them." }
+        let names = Words.list(answer.unanswered.map(UpdateWords.name))
+        return found + " Apple’s answer didn’t cover \(names), sold for iPhone and iPad too or not in this country’s store: the App Store’s Updates page shows theirs."
     }
 }
 
