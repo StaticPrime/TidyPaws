@@ -6,15 +6,15 @@ import Testing
 struct WireTests {
     @Test("Every command survives the trip, and the command line may only look")
     func commands() {
-        let commands: [HelperCommand] = [.watch, .scan(Tool.cleanup), .stop, .results(.systemJunk),
+        let commands: [HelperCommand] = [.watch, .scan(Tool.tidyUp), .stop, .results(.systemJunk),
                                          .clean([CleanChoice(tool: .systemJunk, items: ["user-caches:/a"]),
                                                  CleanChoice(tool: .trashBins, items: ["trash:/b"])]),
-                                         .dismiss(Tool.cleanup), .activity, .putBack(ids: [1, 2]),
+                                         .dismiss(Tool.tidyUp), .activity, .putBack(ids: [1, 2]),
                                          .change(TidySettings()), .checkAccess, .checkForUpdates, .quit]
         for command in commands {
             #expect(Wire.decode(HelperCommand.self, from: Wire.encode(command)) == command)
         }
-        #expect(commands.filter(\.onlyLooks) == [.watch, .scan(Tool.cleanup), .stop, .results(.systemJunk), .activity,
+        #expect(commands.filter(\.onlyLooks) == [.watch, .scan(Tool.tidyUp), .stop, .results(.systemJunk), .activity,
                                                  .checkAccess])
     }
 

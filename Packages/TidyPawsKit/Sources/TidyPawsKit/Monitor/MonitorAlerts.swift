@@ -153,7 +153,7 @@ public enum MonitorAlerts {
     public static func lowSpace(_ startup: StorageSnapshot.Volume?, fraction: Double = 0.10) -> MonitorAlert? {
         guard let startup, startup.total > 0, startup.freeFraction < fraction else { return nil }
         return MonitorAlert(kind: .lowSpace, title: "Your Mac is running out of space",
-                            message: "\(startup.name) has \(bytes(startup.usable)) free. Cleanup can find space to "
+                            message: "\(startup.name) has \(bytes(startup.usable)) free. Tidy Up can find space to "
                                 + "free.")
     }
 

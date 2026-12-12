@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import TidyPawsKit
 
-@Suite("Every Cleanup tool's rules")
-struct CleanupToolsTests {
+@Suite("Every Tidy Up tool's rules")
+struct TidyUpToolsTests {
     @Test("Erasing is only for what's directly in the person's own Trash, and is never ticked to begin with")
     func eraseRules() throws {
         let fixture = try Fixture()
@@ -31,7 +31,7 @@ struct CleanupToolsTests {
     @Test("Each tool has rules, each rule a symbol, and only what's regenerable is deleted or ticked")
     func bundled() throws {
         let book = try Fixture().bundledRules()
-        for tool in Tool.cleanup { #expect(!book.rules(for: tool).isEmpty, "\(tool)") }
+        for tool in Tool.tidyUp { #expect(!book.rules(for: tool).isEmpty, "\(tool)") }
         for rule in book.rules {
             #expect(rule.symbol != nil, "\(rule.id)")
             if rule.removal == .delete || rule.autoSelect { #expect(rule.regenerable, "\(rule.id)") }
@@ -66,7 +66,7 @@ struct CleanupToolsTests {
         let scanner = RuleScanner(book: book, environment: fixture.environment, neverTouch: fixture.neverTouch,
                                   measuresClones: false)
         var offered: [(rule: String, path: String)] = []
-        for tool in Tool.cleanup {
+        for tool in Tool.tidyUp {
             for group in scanner.scan(tool).groups {
                 for item in group.items where item.path.hasPrefix(fixture.root + "/") {
                     offered.append((group.id, item.path))

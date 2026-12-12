@@ -12,7 +12,7 @@ public enum Clutter {
     /// Whether Clutter leaves something out: somewhere the person's own files aren't kept, or a file hidden as Finder
     /// hides it. That's what's hidden (a Git repository's insides, a Trash, tools' own folders such as ~/.docker or
     /// ~/.ollama), apps' own data in the Library folder and the apps in the Applications folder of a home folder or a
-    /// drive, and macOS's own folders on the startup disk. What's there is for Cleanup's rules and the Uninstaller,
+    /// drive, and macOS's own folders on the startup disk. What's there is for Tidy Up's rules and the Uninstaller,
     /// which know what each thing is: offered as someone's own file, an app's database or a virtual machine's disk looks
     /// like any big file, and removing it breaks the app.
     public static func leavesOut(_ path: String, home: String) -> Bool {

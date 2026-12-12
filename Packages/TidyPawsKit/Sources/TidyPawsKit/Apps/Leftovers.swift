@@ -59,7 +59,7 @@ public struct InstalledClaims: Sendable {
 /// Finds what apps no longer on the Mac left behind: folders and files named after a bundle ID that no installed app
 /// has, nor any app from the same maker, nor any app Launch Services knows of anywhere on the Mac; and what Homebrew's
 /// lists name for apps that aren't installed, which is offered but never ticked. What changed in the last 30 days is
-/// left, as is what Cleanup's rules name, what tools many apps share keep, and everything the never-touch list, the
+/// left, as is what Tidy Up's rules name, what tools many apps share keep, and everything the never-touch list, the
 /// protected apps and the Ignore List cover. Privileged helpers that launch daemons start, whose app is gone, are
 /// offered too; only an administrator may remove them.
 public struct LeftoverFinder: Sendable {
@@ -73,7 +73,7 @@ public struct LeftoverFinder: Sendable {
     public var isRegistered: @Sendable (String) -> Bool
     /// Containers are only looked in with Full Disk Access: macOS asks the person about each one otherwise.
     public var looksInContainers: Bool
-    /// The names Cleanup's rules give in full, such as `org.swift.swiftpm`: what a tool keeps, not an app.
+    /// The names Tidy Up's rules give in full, such as `org.swift.swiftpm`: what a tool keeps, not an app.
     public var ruleNames: Set<String>
     /// What's changed this recently may still be in use.
     public var quietDays: Int

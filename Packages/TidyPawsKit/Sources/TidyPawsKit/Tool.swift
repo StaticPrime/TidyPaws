@@ -1,6 +1,6 @@
 import Foundation
 
-/// One of TidyPaws' tools. Each scans for one kind of thing and offers what it found. Cleanup's tools run on rules; the
+/// One of TidyPaws' tools. Each scans for one kind of thing and offers what it found. Tidy Up's tools run on rules; the
 /// uninstaller and Leftovers look at apps instead, and the Updater at their newer versions. Clutter's tools look at the
 /// person's own files, Space Map at everything on a disk, and Cloud Folders at what cloud services keep on the Mac.
 /// Speed's tools look at what slows the Mac down: they run tasks and change settings, and remove little. Privacy looks
@@ -89,8 +89,8 @@ public enum Tool: String, Codable, Sendable, CaseIterable, Identifiable {
         }
     }
 
-    /// Cleanup's tools, in the order the window shows them.
-    public static let cleanup: [Tool] = [.systemJunk, .developerJunk, .aiClutter, .mailAttachments, .trashBins]
+    /// Tidy Up's tools, in the order the window shows them.
+    public static let tidyUp: [Tool] = [.systemJunk, .developerJunk, .aiClutter, .mailAttachments, .trashBins]
 
     /// Clutter's tools, in the order the window shows them.
     public static let clutter: [Tool] = [.largeFiles, .duplicates, .similarImages, .downloads]
@@ -99,5 +99,5 @@ public enum Tool: String, Codable, Sendable, CaseIterable, Identifiable {
     public static let speed: [Tool] = [.maintenance, .backgroundItems, .heavyApps, .browserTabs, .localSnapshots]
 
     /// The tools whose scans run on rules.
-    public var usesRules: Bool { Self.cleanup.contains(self) }
+    public var usesRules: Bool { Self.tidyUp.contains(self) }
 }

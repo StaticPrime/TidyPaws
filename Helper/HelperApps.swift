@@ -31,7 +31,7 @@ extension HelperCore {
     }
 
     func leftoverFinder() -> LeftoverFinder {
-        // What Cleanup's rules name in full is a tool's, not an app's: Swift's packages, Xcode's caches.
+        // What Tidy Up's rules name in full is a tool's, not an app's: Swift's packages, Xcode's caches.
         var ruleNames = Set<String>()
         for rule in book?.rules ?? [] {
             for pattern in rule.paths {

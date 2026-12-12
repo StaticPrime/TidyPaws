@@ -3,9 +3,9 @@ import PuggleLink
 import SwiftUI
 import TidyPawsKit
 
-/// What Tidy Up found beyond what it can clean: how the Mac stands, how HealthyPaws is protecting it, Speed's suggestions
+/// What Deep Clean found beyond what it can clean: how the Mac stands, how HealthyPaws is protecting it, Speed's suggestions
 /// and what starts by itself, and apps not opened for a long while. Each opens where it's dealt with.
-struct TidyUpCards: View {
+struct DeepCleanCards: View {
     let model: AppModel
 
     private struct Spec: Identifiable {
@@ -152,7 +152,7 @@ struct TidyUpCards: View {
     }
 }
 
-/// How the Mac stands, as the menu bar's panel says, in a line for Tidy Up's landing page. The colour is only on the
+/// How the Mac stands, as the menu bar's panel says, in a line for Deep Clean's landing page. The colour is only on the
 /// symbol: the words stay white, so they read on every backdrop.
 struct HealthLine: View {
     let verdict: HealthVerdict
@@ -198,7 +198,7 @@ struct HealthLine: View {
         }
     }
 
-    /// The verdict once Tidy Up has looked: how long ago the last scan was is no longer a reason.
+    /// The verdict once Deep Clean has looked: how long ago the last scan was is no longer a reason.
     static func afterScan(_ verdict: HealthVerdict) -> HealthVerdict {
         let reasons = verdict.reasons.filter { $0.kind != .scan }
         return HealthVerdict(health: reasons.map(\.level).max() ?? .good, reasons: reasons)

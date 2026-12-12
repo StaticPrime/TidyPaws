@@ -43,12 +43,6 @@ private struct GeneralSettings: View {
                     .font(.callout)
                     .foregroundStyle(Theme.textSecondary)
             }
-            Section {
-                Toggle("Remind me to clean my screen every two weeks", isOn: setting(\.remindsToCleanScreen))
-                Text("While it’s running, the Helper sends a notification during the day, two weeks after you last used Screen Cleaning. Nothing starts until you click Start.")
-                    .font(.callout)
-                    .foregroundStyle(Theme.textSecondary)
-            }
             ScheduleSettings(model: model)
             Section {
                 LabeledContent("Full Disk Access") {
@@ -297,11 +291,11 @@ private struct IntegrationsSettings: View {
                 case let .answered(status) where status.canQuickScan == true:
                     Toggle("Work with HealthyPaws", isOn: Binding(get: { model.healthyPawsConsent.isOn == true },
                                                                    set: { model.workWithHealthyPaws($0) }))
-                    Text("Tidy Up shows how HealthyPaws is protecting your Mac either way. Working together also lets Tidy Up start HealthyPaws’ Quick Scan. Turning it off here turns it off in HealthyPaws too.")
+                    Text("Deep Clean shows how HealthyPaws is protecting your Mac either way. Working together also lets Deep Clean start HealthyPaws’ Quick Scan. Turning it off here turns it off in HealthyPaws too.")
                         .font(.callout)
                         .foregroundStyle(Theme.textSecondary)
                 default:
-                    Text("A newer HealthyPaws can show here how it’s protecting your Mac, and start its Quick Scan from Tidy Up.")
+                    Text("A newer HealthyPaws can show here how it’s protecting your Mac, and start its Quick Scan from Deep Clean.")
                         .font(.callout)
                         .foregroundStyle(Theme.textSecondary)
                     Button("Open HealthyPaws") { model.openHealthyPaws() }

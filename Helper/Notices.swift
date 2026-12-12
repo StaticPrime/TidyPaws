@@ -3,11 +3,11 @@ import TidyPawsKit
 import UserNotifications
 
 /// TidyPaws Helper's notifications: what a scheduled scan found to clean up, what an app that was just removed left
-/// behind, the reminder to clean the screen, and the menu bar's alerts. Clicking one opens TidyPaws at what it found, or the panel. Nothing has been
+/// behind, and the menu bar's alerts. Clicking one opens TidyPaws at what it found, or the panel. Nothing has been
 /// removed, and the notification says so; an alert's Options put it off for a while, or for good.
 @MainActor
 final class Notices: NSObject, UNUserNotificationCenterDelegate {
-    private nonisolated static let review = "review", found = "found", leftovers = "leftovers", screen = "screen"
+    private nonisolated static let review = "review", found = "found", leftovers = "leftovers"
     /// The menu bar's alerts: about space, with Review in TidyPaws; and the rest, which open the panel.
     private nonisolated static let spaceAlert = "monitor-space", otherAlert = "monitor"
     private nonisolated static let snoozePrefix = "snooze-", alertKey = "alert"
@@ -30,8 +30,6 @@ final class Notices: NSObject, UNUserNotificationCenterDelegate {
                                    intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.leftovers,
                                    actions: [UNNotificationAction(identifier: Self.review, title: "Review")], intentIdentifiers: []),
-            UNNotificationCategory(identifier: Self.screen,
-                                   actions: [UNNotificationAction(identifier: Self.review, title: "Clean Screen…")], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.spaceAlert,
                                    actions: [UNNotificationAction(identifier: Self.review, title: "Review in TidyPaws")] + snoozes,
                                    intentIdentifiers: []),
@@ -80,17 +78,6 @@ final class Notices: NSObject, UNUserNotificationCenterDelegate {
         center.add(UNNotificationRequest(identifier: Self.leftovers + "-" + UUID().uuidString, content: content, trigger: nil))
     }
 
-    /// Reminds the person to wipe the screen, keyboard and trackpad, as they asked. Nothing starts until they click
-    /// Start in TidyPaws.
-    func remindToCleanScreen() {
-        let content = UNMutableNotificationContent()
-        content.title = "Time to clean your screen?"
-        content.body = "Screen Cleaning turns the screen black and has the keyboard, trackpad and mouse do nothing for up to 2 minutes, so you can wipe them."
-        content.sound = .default
-        content.categoryIdentifier = Self.screen
-        center.add(UNNotificationRequest(identifier: Self.screen, content: content, trigger: nil))
-    }
-
     // MARK: The menu bar's alerts
 
     /// Says what a menu bar alert is about. Each alert has a notification of its own, by its ID, so sending it again
@@ -131,7 +118,7 @@ final class Notices: NSObject, UNUserNotificationCenterDelegate {
     /// Where TidyPaws' window helps with an alert: alerts about memory or a device's battery open the panel instead.
     private nonisolated static func page(for kind: MonitorAlert.Kind) -> String? {
         switch kind {
-        case .lowSpace, .trashOverLimit: "cleanup"
+        case .lowSpace, .trashOverLimit: "tidyup"
         case .externalDriveAlmostFull: "spacemap"
         case .memoryPressure, .deviceBatteryLow: nil
         }
@@ -156,11 +143,7 @@ final class Notices: NSObject, UNUserNotificationCenterDelegate {
             return
         }
         guard action == Self.review || action == UNNotificationDefaultActionIdentifier else { return }
-        let page = switch content.categoryIdentifier {
-        case Self.leftovers: "leftovers"
-        case Self.screen: "screencleaning"
-        default: "cleanup"
-        }
+        let page = content.categoryIdentifier == Self.leftovers ? "leftovers" : "tidyup"
         await MainActor.run { HelperDelegate.open(page) }
     }
 

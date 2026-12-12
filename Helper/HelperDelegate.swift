@@ -10,7 +10,7 @@ final class HelperDelegate: NSObject, NSApplicationDelegate {
     private var monitor: MonitorModel!
     /// Activity's revision when the last clean-up's date was read, so it's read again only after another.
     private var cleanupRevision: Int?
-    private var lastCleanup: Date?
+    private var lastTidyUp: Date?
     private var updates: HelperUpdates!
     private var leaving: Task<Void, Never>?
     private var scheduling: Task<Void, Never>?
@@ -21,10 +21,6 @@ final class HelperDelegate: NSObject, NSApplicationDelegate {
     private var schedule: ScanSchedule?
     /// When the last scheduled scan was, or when the schedule was last set: its next time comes after that.
     private static let lookedKey = "scheduleLooked"
-    /// When the Screen Cleaning reminder was last sent, or turned on.
-    private static let remindedKey = "screenCleaningReminded"
-    /// Whether the Screen Cleaning reminder was on, when last seen.
-    private var reminding: Bool?
     private let log = Logger(subsystem: TidyIdentifiers.helper, category: "Helper")
 
     /// TidyPaws' app, which the Helper is inside.
@@ -80,7 +76,6 @@ final class HelperDelegate: NSObject, NSApplicationDelegate {
         monitor.apply(core.settings)
         monitor.update(facts: facts())
         scheduleChanged()
-        reminderChanged()
         if core.settings.watchesApps != (appWatcher != nil) { watchApps() }
         // With "Open at login" off, the broom shows only while TidyPaws is being used.
         let inUse = core.settings.startAtLogin || isNeeded
@@ -99,14 +94,14 @@ final class HelperDelegate: NSObject, NSApplicationDelegate {
     private func facts() -> HelperFacts {
         if cleanupRevision != core.revision {
             cleanupRevision = core.revision
-            // The newest of Cleanup's clean-ups in Activity: Cleanup's scan is gone once it has cleaned.
+            // The newest of Tidy Up's clean-ups in Activity: Tidy Up's scan is gone once it has cleaned.
             let entries = (try? core.ledger.page(limit: 20).entries) ?? []
-            lastCleanup = entries.filter { Tool.cleanup.contains($0.tool) }.compactMap { $0.finished ?? $0.started }.max()
+            lastTidyUp = entries.filter { Tool.tidyUp.contains($0.tool) }.compactMap { $0.finished ?? $0.started }.max()
         }
         let snapshot = core.snapshot
         return HelperFacts(summaries: snapshot.summaries, appUpdateCount: snapshot.appUpdateCount,
                            unusedApps: core.apps?.apps.filter { $0.isUnused() }.count ?? 0,
-                           fullDiskAccess: snapshot.access.fullDiskAccess, lastScan: lastCleanup,
+                           fullDiskAccess: snapshot.access.fullDiskAccess, lastScan: lastTidyUp,
                            updateAvailable: snapshot.updateAvailable, work: snapshot.work)
     }
 
@@ -119,7 +114,6 @@ final class HelperDelegate: NSObject, NSApplicationDelegate {
             try? await Task.sleep(for: .seconds(120))
             while !Task.isCancelled {
                 await self?.scanIfDue()
-                self?.remindIfDue()
                 try? await Task.sleep(for: .seconds(60))
             }
         }
@@ -145,33 +139,6 @@ final class HelperDelegate: NSObject, NSApplicationDelegate {
             UserDefaults.standard.set(Date(), forKey: Self.lookedKey)
         }
         if now.isOn { notices.askPermission() }
-    }
-
-    // MARK: The Screen Cleaning reminder
-
-    /// Reminds the person to clean the screen, when they asked to be and two weeks have gone by, but not while they're
-    /// using TidyPaws. Clicking it asks before Screen Cleaning starts, as Tools does.
-    private func remindIfDue() {
-        let settings = core.settings
-        guard settings.remindsToCleanScreen, !isNeeded else { return }
-        let reminded = UserDefaults.standard.object(forKey: Self.remindedKey) as? Date
-        guard ScreenCleaningReminder.isDue(since: [reminded, settings.screenCleanedAt], now: Date()) else { return }
-        UserDefaults.standard.set(Date(), forKey: Self.remindedKey)
-        log.info("Reminding about Screen Cleaning")
-        notices.remindToCleanScreen()
-    }
-
-    /// A reminder just turned on counts its two weeks from now.
-    private func reminderChanged() {
-        let on = core.settings.remindsToCleanScreen
-        guard on != reminding else { return }
-        let first = reminding == nil
-        reminding = on
-        guard on else { return }
-        if !first || UserDefaults.standard.object(forKey: Self.remindedKey) == nil {
-            UserDefaults.standard.set(Date(), forKey: Self.remindedKey)
-        }
-        notices.askPermission()
     }
 
     // MARK: Apps that are removed

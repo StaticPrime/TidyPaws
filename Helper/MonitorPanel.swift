@@ -65,7 +65,7 @@ struct MonitorPanelView: View {
 
     private var footer: some View {
         HStack(spacing: 6) {
-            PanelButton(title: "Open TidyPaws", symbol: "macwindow") { monitor.onOpen("cleanup") }
+            PanelButton(title: "Open TidyPaws", symbol: "macwindow") { monitor.onOpen("tidyup") }
             PanelButton(title: "Settings…", symbol: "gearshape") { monitor.onOpen("settings/menuBar") }
             Spacer()
             Menu {
@@ -97,7 +97,7 @@ struct MonitorPanelView: View {
             let doing = work.kind == .scanning ? "Scanning" : "Cleaning"
             noteRow(symbol: work.kind == .scanning ? "magnifyingglass" : "sparkles",
                     text: "\(doing) \(work.tool.title)… \(PanelText.bytes(work.bytes))", button: "Show") {
-                monitor.onOpen("cleanup")
+                monitor.onOpen("tidyup")
             }
         }
         if let problem = monitor.problem {
@@ -158,8 +158,8 @@ struct MonitorPanelView: View {
     static func nextStep(_ reasons: [HealthReason]) -> (title: String, page: String)? {
         for reason in reasons {
             switch reason.kind {
-            case .lowSpace, .junk, .trash: return ("Review in TidyPaws", "cleanup")
-            case .scan: return ("Scan in TidyPaws", "cleanup")
+            case .lowSpace, .junk, .trash: return ("Review in TidyPaws", "tidyup")
+            case .scan: return ("Scan in TidyPaws", "tidyup")
             case .updates: return ("See Updates", "updates")
             case .unusedApps: return ("See Apps", "applications")
             case .fullDiskAccess: return ("Give Full Disk Access…", "settings")
@@ -230,7 +230,7 @@ struct MonitorPanelView: View {
     }
 
     /// The Trash, measured: TidyPaws never empties it from here, as nothing is removed without the window's
-    /// confirmation. Review in TidyPaws opens Cleanup, where Trash Bins shows what's in it.
+    /// confirmation. Review in TidyPaws opens Tidy Up, where Trash Bins shows what's in it.
     private var trash: some View {
         let bytes = reading.trashBytes
         let over = bytes.map { $0 > settings.alerts.trashLimit } ?? false
@@ -246,9 +246,9 @@ struct MonitorPanelView: View {
                     .font(.panel(11.5).monospacedDigit())
                     .foregroundStyle(over ? Theme.caution : Theme.textSecondary)
                 Spacer(minLength: 6)
-                Button("Review in TidyPaws") { monitor.onOpen("cleanup") }
+                Button("Review in TidyPaws") { monitor.onOpen("tidyup") }
                     .controlSize(.small)
-                    .help("Open Cleanup, where Trash Bins shows what’s in the Trash before anything is emptied")
+                    .help("Open Tidy Up, where Trash Bins shows what’s in the Trash before anything is emptied")
             }
             if bytes == nil {
                 PanelNote("TidyPaws needs Full Disk Access to measure the Trash.")

@@ -1,8 +1,8 @@
 import SwiftUI
 import TidyPawsKit
 
-/// Cleanup: what it does and a Scan button, then the scan, what it found, the review to choose from, and what
-/// cleaning did. Its tools scan together, and one Clean takes what's ticked in all of them.
+/// A section whose tools scan together (Deep Clean, Tidy Up, Clutter and Privacy): what it does and a Scan button, then
+/// the scan, what it found, the review to choose from, and what cleaning did. One Clean takes what's ticked in all of them.
 struct CleanupView: View {
     let model: AppModel
     let page: AppModel.Page
@@ -38,7 +38,7 @@ struct WakingScene: View {
     }
 }
 
-/// What Cleanup does, before it's run.
+/// What a section does, before it's run.
 struct LandingScene: View {
     let model: AppModel
     let page: AppModel.Page
@@ -70,11 +70,11 @@ struct LandingScene: View {
                     .font(.title3)
                     .foregroundStyle(Theme.onBackdropSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                if page == .tidyUp, let health = model.snapshot?.health { HealthLine(verdict: health) }
+                if page == .deepClean, let health = model.snapshot?.health { HealthLine(verdict: health) }
             }
             if page == .privacy { PrivacyLanding() }
             // Two to a row, each saying what it's for when the pointer rests on it.
-            let tools = page == .tidyUp ? page.tools + [.backgroundItems, .uninstaller] : page == .privacy ? [] : page.tools
+            let tools = page == .deepClean ? page.tools + [.backgroundItems, .uninstaller] : page == .privacy ? [] : page.tools
             Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 14) {
                 ForEach(Array(stride(from: 0, to: tools.count, by: 2)), id: \.self) { start in
                     GridRow {
@@ -99,8 +99,8 @@ struct LandingScene: View {
                          ? "TidyPaws only looks. You choose what goes to the Trash, and it checks each thing again just before it goes."
                          : page == .privacy
                          ? "TidyPaws only looks. You choose what to clear, each browser has to be quit first, and it checks each thing again just before it goes."
-                         : page == .tidyUp
-                         ? "TidyPaws only looks. Tidy cleans what’s ticked, which to begin with is only what apps make again by themselves, and it checks each thing again just before it goes."
+                         : page == .deepClean
+                         ? "TidyPaws only looks. Clean takes what’s ticked, which to begin with is only what apps make again by themselves, and it checks each thing again just before it goes."
                          : "TidyPaws only looks. You choose what to clean, and it checks each thing again just before it goes.")
                         .font(.callout)
                         .foregroundStyle(Theme.onBackdropSecondary)
@@ -298,14 +298,13 @@ private struct FoundScene: View {
                     Text(page == .privacy ? privacySummary(ticked)
                          : ticked == 0 ? "to look over in \(Words.count(cards.count, "tool")). Nothing has been removed, and nothing is ticked yet."
                          : page == .clutter ? "to look over in \(Words.count(cards.count, "tool")). Nothing has been removed yet, and only unfinished downloads and second copies of downloads are ticked."
-                         : page == .tidyUp && model.chosenBytes(.downloads) > 0
+                         : page == .deepClean && model.chosenBytes(.downloads) > 0
                          ? "to look over in \(Words.count(cards.count, "tool")). Nothing has been removed yet. Only what apps make again by themselves is ticked, and unfinished downloads and second copies of downloads, which go to the Trash."
                          : "to look over in \(Words.count(cards.count, "tool")). Nothing has been removed yet, and only what apps make again by themselves is ticked.")
                         .foregroundStyle(Theme.onBackdropSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 10) {
-                        PawButton(page == .tidyUp ? (ticked == 0 ? "Tidy" : "Tidy \(Words.size(ticked))")
-                                  : Words.cleaning(tools, ticked)) { model.confirm(tools) }
+                        PawButton(Words.cleaning(tools, ticked)) { model.confirm(tools) }
                             .keyboardShortcut(.defaultAction)
                             .disabled(model.chosenItems(tools).isEmpty || model.snapshot?.work != nil)
                             .accessibilityLabel(ticked == 0 ? Words.cleaning(tools, 0) : "\(Words.cleaning(tools, 0)): the \(Words.size(ticked)) that’s ticked")
@@ -329,7 +328,7 @@ private struct FoundScene: View {
                     .font(.callout)
                     .foregroundStyle(Theme.onBackdropSecondary)
             }
-            if page == .tidyUp { TidyUpCards(model: model) }
+            if page == .deepClean { DeepCleanCards(model: model) }
         }
         .frame(maxWidth: 860)
         .padding(.horizontal, 36)
@@ -423,7 +422,7 @@ private struct TidyScene: View {
     let page: AppModel.Page
 
     var body: some View {
-        // In the middle, or scrolling when Tidy Up's cards make it taller than the window.
+        // In the middle, or scrolling when Deep Clean's cards make it taller than the window.
         GeometryReader { proxy in
             ScrollView {
                 content.frame(maxWidth: .infinity, minHeight: proxy.size.height)
@@ -435,7 +434,7 @@ private struct TidyScene: View {
 
     private var content: some View {
         VStack(spacing: 14) {
-            PugDisc(size: page == .tidyUp ? 180 : 240)
+            PugDisc(size: page == .deepClean ? 180 : 240)
                 .padding(.bottom, 12)
             Text("Your Mac is tidy")
                 .font(.system(size: 36, weight: .bold, design: .rounded))
@@ -448,8 +447,8 @@ private struct TidyScene: View {
                 Button("Scan Again") { model.scan(page) }.buttonStyle(PillButtonStyle())
             }
             .padding(.top, 10)
-            if page == .tidyUp {
-                TidyUpCards(model: model)
+            if page == .deepClean {
+                DeepCleanCards(model: model)
                     .frame(maxWidth: 720)
                     .padding(.top, 20)
             }

@@ -2,7 +2,7 @@ import AppKit
 import PuggleLink
 import TidyPawsKit
 
-/// HealthyPaws, PuggleSoft's malware protection, as Tidy Up shows it. TidyPaws never looks for malware itself.
+/// HealthyPaws, PuggleSoft's malware protection, as Deep Clean shows it. TidyPaws never looks for malware itself.
 enum Protection: Equatable {
     /// HealthyPaws isn't on this Mac.
     case notInstalled
@@ -27,8 +27,8 @@ extension AppModel {
     }
 
     /// Asks HealthyPaws how it stands, and settles with it whether the two work together. Asking opens HealthyPaws
-    /// Helper if it isn't running, so it's asked only when Tidy Up's cards or Settings ▸ Integrations are shown. While it's
-    /// scanning, it's asked again every 10 seconds as long as Tidy Up is open.
+    /// Helper if it isn't running, so it's asked only when Deep Clean's cards or Settings ▸ Integrations are shown. While it's
+    /// scanning, it's asked again every 10 seconds as long as Deep Clean is open.
     func lookAtProtection() {
         #if DEBUG
         guard !Snapshots.isWanted else { return }
@@ -60,7 +60,7 @@ extension AppModel {
     private func lookAgain() {
         Task {
             try? await Task.sleep(for: .seconds(10))
-            if page == .tidyUp { lookAtProtection() }
+            if page == .deepClean { lookAtProtection() }
         }
     }
 

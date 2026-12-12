@@ -7,13 +7,13 @@ TidyPaws is in early development and has no release yet. It needs a Mac with App
 
 ## What it does
 
-- **Tidy Up** looks over the whole Mac at once: Cleanup's five tools and Downloads, then Speed and your apps. **Tidy**
-  cleans what's ticked in one go, which to begin with is only what apps make again by themselves, unfinished downloads
+- **Deep Clean** looks over the whole Mac at once: Tidy Up's five tools and Downloads, then Speed and your apps. **Clean**
+  takes what's ticked in one go, which to begin with is only what apps make again by themselves, unfinished downloads
   and second copies of downloads, and it points to Speed's suggestions and apps you haven't opened for six months. It
   also says how your Mac stands, as the menu bar does, and how HealthyPaws, PuggleSoft's malware protection, is
-  protecting it. Working with HealthyPaws, turned on in either app, lets Tidy Up start its Quick Scan. TidyPaws itself
+  protecting it. Working with HealthyPaws, turned on in either app, lets Deep Clean start its Quick Scan. TidyPaws itself
   never looks for malware.
-- **Cleanup** looks with five tools at once, says how much space each thing would free, and you choose what goes:
+- **Tidy Up** looks with five tools at once, says how much space each thing would free, and you choose what goes:
   - **System Junk:** app caches (sandboxed apps' too, in their containers, once TidyPaws has Full Disk Access, and
     those macOS keeps for each app), the caches of Safari, Chrome, Firefox, Edge, Brave, Arc, Vivaldi, Opera and
     Chromium (once each is closed), logs nothing has written to for 30 days, crash reports older than 30 days, broken
@@ -89,7 +89,7 @@ TidyPaws is in early development and has no release yet. It needs a Mac with App
 - **Clutter** looks through your own files, in your home folder or any folder or drive you choose, and you pick what
   goes. Everything you pick goes to the Trash, and nothing is ticked except the leftovers of downloads. It never looks
   in Library, Applications, hidden folders or macOS's own folders, where apps keep what's theirs: an app's database or
-  a virtual machine's disk looks like any big file, and removing it breaks the app. Those are for Cleanup and
+  a virtual machine's disk looks like any big file, and removing it breaks the app. Those are for Tidy Up and
   Applications, which know what each thing there is. Duplicates and Similar Images also leave out projects kept with
   Git, whose files are kept on purpose, often several times over.
   - **Large & Old Files:** files and packages of 50 MB or more, grouped by kind, by size or by when you last opened
@@ -131,9 +131,6 @@ TidyPaws is in early development and has no release yet. It needs a Mac with App
   data are never touched, and where a browser syncs its history, TidyPaws says it may come back from your other
   devices and how to clear it everywhere.
 - **Tools** lists every tool in one place, to search, with when each last looked and the ones you star at the top.
-- **Screen Cleaning** turns every screen black and has the keyboard, trackpad and mouse do nothing for up to 2 minutes,
-  so you can wipe them. Hold Esc for 3 seconds to finish sooner. The power button, brightness and volume keys still
-  work, and it needs no Accessibility permission. If you want, Settings has TidyPaws remind you every two weeks.
 - **The menu bar:** the broom opens a panel with how your Mac stands (Good, Needs a Tidy or Needs Attention, and why),
   the startup disk's space and the Trash, external drives to eject, memory, processor, disk and network activity, the
   battery, and the batteries of keyboards, mice and trackpads, with the apps using the most to quit. Apple's
@@ -190,7 +187,7 @@ analytics. Space Map and Cloud Folders read only names and sizes, and nothing th
 be looked at. Explain More uses Apple Intelligence's model on this Mac only, with nothing sent to Apple or anyone
 else. Privacy opens browsers' databases only to count what it can clear, without changing them, and never reads your
 passwords, autofill or cards. Browser Tabs asks only browsers that are open, once macOS has asked you, and reads only
-each tab's address and title, never what's on the page. Tidy Up asks HealthyPaws, if it's on this Mac, how it's
+each tab's address and title, never what's on the page. Deep Clean asks HealthyPaws, if it's on this Mac, how it's
 protecting it, through macOS and nowhere else. It connects only to:
 
 - GitHub, to look for new versions of itself;

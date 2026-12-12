@@ -11,11 +11,6 @@ public struct TidySettings: Codable, Sendable, Equatable {
     public var schedule = ScanSchedule()
     /// Whether the Helper notices apps being removed, and says what each left behind. It only says so.
     public var watchesApps = true
-    /// Whether the Helper reminds the person to clean the screen every two weeks. It only reminds: Screen Cleaning
-    /// starts when they click Start in TidyPaws.
-    public var remindsToCleanScreen = false
-    /// When Screen Cleaning was last used, so the reminder counts from then.
-    public var screenCleanedAt: Date?
     /// Items, folders and apps the person asked TidyPaws to leave alone: never offered again, by any tool.
     public var ignored: [String] = []
     /// Where Clutter looks: the home folder when nil, or a folder or drive the person chose.
@@ -42,9 +37,6 @@ public struct TidySettings: Codable, Sendable, Equatable {
         showsMenuBarIcon = try container.decodeIfPresent(Bool.self, forKey: .showsMenuBarIcon) ?? defaults.showsMenuBarIcon
         schedule = try container.decodeIfPresent(ScanSchedule.self, forKey: .schedule) ?? defaults.schedule
         watchesApps = try container.decodeIfPresent(Bool.self, forKey: .watchesApps) ?? defaults.watchesApps
-        remindsToCleanScreen = try container.decodeIfPresent(Bool.self, forKey: .remindsToCleanScreen)
-            ?? defaults.remindsToCleanScreen
-        screenCleanedAt = try? container.decodeIfPresent(Date.self, forKey: .screenCleanedAt)
         ignored = try container.decodeIfPresent([String].self, forKey: .ignored) ?? defaults.ignored
         clutterFolder = try container.decodeIfPresent(String.self, forKey: .clutterFolder)
         largeFileMinimum = try container.decodeIfPresent(Int64.self, forKey: .largeFileMinimum) ?? defaults.largeFileMinimum

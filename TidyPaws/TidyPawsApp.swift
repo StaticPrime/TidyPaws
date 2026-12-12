@@ -21,8 +21,8 @@ struct TidyPawsApp: App {
                 Button("Check for Updates…") { delegate.model.perform(.checkForUpdates) }
             }
             CommandGroup(replacing: .appSettings) { SettingsMenuItem() }
-            CommandMenu("Cleanup") {
-                Button("Scan") { delegate.model.scan(.cleanup) }
+            CommandMenu("Tidy Up") {
+                Button("Scan") { delegate.model.scan(.tidyUp) }
                     .keyboardShortcut("1", modifiers: [.command, .shift])
                     .disabled(delegate.model.snapshot?.work != nil)
             }

@@ -4,7 +4,7 @@ import TidyPawsKit
 extension AppModel.Page {
     /// The section a tool lives in.
     static func of(_ tool: Tool) -> Self {
-        if Tool.cleanup.contains(tool) { return .cleanup }
+        if Tool.tidyUp.contains(tool) { return .tidyUp }
         if Tool.clutter.contains(tool) { return .clutter }
         if Tool.speed.contains(tool) { return .speed }
         switch tool {
@@ -12,7 +12,7 @@ extension AppModel.Page {
         case .spaceMap: return .spaceMap
         case .cloudFolders: return .cloudFolders
         case .privacy: return .privacy
-        default: return .cleanup
+        default: return .tidyUp
         }
     }
 }
@@ -37,18 +37,6 @@ extension AppModel {
         default:
             if results[tool]?.groups.isEmpty == false { reviewing = tool }
         }
-    }
-
-    /// Turns every screen black for wiping. Never while drawing snapshots, which must leave the screen alone.
-    func startScreenCleaning() {
-        #if DEBUG
-        guard !Snapshots.isWanted else { return }
-        #endif
-        ScreenCleaning.shared.start()
-        // The reminder, if it's on, counts its two weeks from now.
-        guard var settings = snapshot?.settings else { return }
-        settings.screenCleanedAt = Date()
-        self.settings = settings
     }
 
     /// When a tool last looked and what it found, in a line for Tools; nil when nothing it found is kept.

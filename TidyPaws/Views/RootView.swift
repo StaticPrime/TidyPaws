@@ -28,7 +28,6 @@ struct RootView: View {
         .sheet(isPresented: $model.confirmingSpaceTrash) { ConfirmSpaceTrashSheet(model: model) }
         .sheet(item: $model.confirmingCloud) { action in ConfirmCloudSheet(model: model, action: action) }
         .sheet(item: $model.confirmingSpeed) { action in ConfirmSpeedSheet(model: model, action: action) }
-        .sheet(isPresented: $model.confirmingScreenCleaning) { ScreenCleaningSheet(model: model) }
         .sheet(isPresented: Binding(get: { model.updater.stage != .idle }, set: { if !$0 { model.updater.cancel() } })) {
             UpdateSheet(updater: model.updater)
         }
@@ -46,8 +45,8 @@ struct RootView: View {
 
     @ViewBuilder private var page: some View {
         switch model.page {
+        case .deepClean: CleanupView(model: model, page: .deepClean, colorScheme: colorScheme)
         case .tidyUp: CleanupView(model: model, page: .tidyUp, colorScheme: colorScheme)
-        case .cleanup: CleanupView(model: model, page: .cleanup, colorScheme: colorScheme)
         case .speed: SpeedView(model: model, colorScheme: colorScheme)
         case .applications: ApplicationsView(model: model, colorScheme: colorScheme)
         case .clutter: CleanupView(model: model, page: .clutter, colorScheme: colorScheme)

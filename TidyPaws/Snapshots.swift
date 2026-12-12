@@ -56,10 +56,6 @@ enum Snapshots {
                         AnyView(AboutView().background(Color.white).environment(\.colorScheme, .light))
                     } else if shot.settings != nil {
                         AnyView(SettingsView(model: model))
-                    } else if shot.cleaning == .screen {
-                        AnyView(ScreenCleaningView(state: sampleCleaning(), at: Date()))
-                    } else if shot.cleaning == .sheet {
-                        AnyView(ScreenCleaningSheet(model: model))
                     } else if let action = shot.speedSheet {
                         AnyView(ConfirmSpeedSheet(model: model, action: action))
                     } else if shot.spaceSheet {
@@ -79,11 +75,11 @@ enum Snapshots {
                     }
                     let width = UserDefaults.standard.double(forKey: "TPWidth")
                     let height = UserDefaults.standard.double(forKey: "TPHeight")
-                    let isWindow = !(shot.confirm || shot.spaceSheet || shot.cloudSheet != nil || shot.cleaning == .sheet
+                    let isWindow = !(shot.confirm || shot.spaceSheet || shot.cloudSheet != nil
                                      || shot.settings != nil)
                     let size = isWindow && width > 0 && height > 0 ? NSSize(width: width, height: height) : shot.size
                     await draw(view, size: size,
-                               plain: shot.confirm || shot.spaceSheet || shot.cloudSheet != nil || shot.cleaning != nil
+                               plain: shot.confirm || shot.spaceSheet || shot.cloudSheet != nil
                                    || shot.settings != nil,
                                to: folder.appendingPathComponent("\(shot.name)\(suffix).png"))
                 }
@@ -98,7 +94,7 @@ enum Snapshots {
         var results: [ToolResults] = []
         var activity = ActivityPage()
         var helper = HelperRegistration.State.enabled
-        var page = AppModel.Page.cleanup
+        var page = AppModel.Page.tidyUp
         var reviewing: Tool?
         var apps: AppInventory?
         var files: [String: ToolResults] = [:]
@@ -132,11 +128,9 @@ enum Snapshots {
         /// Tools' search, and the tools starred.
         var toolsSearch = ""
         var favorites: String?
-        /// Screen Cleaning's black screen or its sheet, instead of the window.
-        var cleaning: Cleaning?
         /// The About window's contents, which stay light in Dark Mode.
         var about = false
-        /// HealthyPaws as Tidy Up shows it, and whether the two work together.
+        /// HealthyPaws as Deep Clean shows it, and whether the two work together.
         var protection: Protection?
         var linked = false
         /// A tab of Settings to draw instead of the window.
@@ -144,14 +138,6 @@ enum Snapshots {
     }
 
     /// Draws a view in a window like TidyPaws' own (no title bar, the backdrop up to the top), or a plain one for a sheet.
-    /// Screen Cleaning a few seconds in, with Esc held halfway.
-    private static func sampleCleaning() -> ScreenCleaningState {
-        let state = ScreenCleaningState()
-        state.endsAt = Date().addingTimeInterval(112)
-        state.heldSince = Date().addingTimeInterval(-1.5)
-        return state
-    }
-
     private static func draw(_ view: AnyView, size: NSSize, plain: Bool, to file: URL) async {
         var style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
         if !plain { style.insert(.fullSizeContentView) }
@@ -198,7 +184,7 @@ enum Snapshots {
         var update = ready
         update.updateAvailable = "0.2.0"
         var scanning = ready
-        scanning.work = WorkProgress(tool: .developerJunk, tools: Tool.cleanup, kind: .scanning,
+        scanning.work = WorkProgress(tool: .developerJunk, tools: Tool.tidyUp, kind: .scanning,
                                      current: NSHomeDirectory() + "/Library/Developer/Xcode/DerivedData/TidyPaws-fbqzkxjm/Index.noindex",
                                      bytes: 3_182_000_000, startedAt: now - 4)
         let everything = sampleFinds(now)
@@ -217,7 +203,7 @@ enum Snapshots {
             }
         }
         var tidy = ready
-        let nothing = Tool.cleanup.map { ToolResults(tool: $0, scannedAt: now) }
+        let nothing = Tool.tidyUp.map { ToolResults(tool: $0, scannedAt: now) }
         tidy.summaries = nothing.map(\.summary)
         var cleaned = ready
         cleaned.cleaned = CleanReport(tools: [.systemJunk, .developerJunk, .aiClutter], freed: 9_612_000_000,
@@ -352,7 +338,7 @@ enum Snapshots {
         all.append(Shot(name: "cloud-trash-confirm", snapshot: measured, page: .cloudFolders, size: NSSize(width: 480, height: 260),
                         cloud: cloud, cloudChosen: cloudTicked, cloudSheet: .moveToTrash))
         all += speedShots(ready: ready, now: now, small: small)
-        // Tidy Up: Cleanup's finds and Downloads', with Speed's look and the apps.
+        // Deep Clean: Tidy Up's finds and Downloads', with Speed's look and the apps.
         let downloads = clutter.filter { $0.tool == .downloads }
         var tidied = ready
         tidied.summaries = (everything + downloads).map(\.summary)
@@ -364,18 +350,18 @@ enum Snapshots {
         waiting.health = sampleHealth(now)
         var full = ready
         full.health = sampleHealth(now, full: true)
-        all.append(Shot(name: "tidyup-landing", snapshot: waiting, page: .tidyUp))
-        all.append(Shot(name: "tidyup-landing-full", snapshot: full, page: .tidyUp))
-        all.append(Shot(name: "tidyup-landing-small", snapshot: full, page: .tidyUp, size: small))
-        all.append(Shot(name: "tidyup", snapshot: tidied, results: everything + downloads, page: .tidyUp, apps: apps,
+        all.append(Shot(name: "deepclean-landing", snapshot: waiting, page: .deepClean))
+        all.append(Shot(name: "deepclean-landing-full", snapshot: full, page: .deepClean))
+        all.append(Shot(name: "deepclean-landing-small", snapshot: full, page: .deepClean, size: small))
+        all.append(Shot(name: "deepclean", snapshot: tidied, results: everything + downloads, page: .deepClean, apps: apps,
                         speed: sampleSpeed(now), protection: .answered(sampleProtection(now)), linked: true))
-        all.append(Shot(name: "tidyup-small", snapshot: tidied, results: everything + downloads, page: .tidyUp,
+        all.append(Shot(name: "deepclean-small", snapshot: tidied, results: everything + downloads, page: .deepClean,
                         apps: apps, size: small, speed: sampleSpeed(now)))
         var allTidy = tidied
-        let none = AppModel.Page.tidyUp.tools.map { ToolResults(tool: $0, scannedAt: now) }
+        let none = AppModel.Page.deepClean.tools.map { ToolResults(tool: $0, scannedAt: now) }
         allTidy.summaries = none.map(\.summary)
         allTidy.health = sampleHealth(now, tidied: true)
-        all.append(Shot(name: "tidyup-tidy", snapshot: allTidy, results: none, page: .tidyUp, apps: apps,
+        all.append(Shot(name: "deepclean-tidy", snapshot: allTidy, results: none, page: .deepClean, apps: apps,
                         speed: sampleSpeed(now), protection: .answered(sampleProtection(now)), linked: true))
         all += protectionShots(tidied: allTidy, results: none, apps: apps, now: now)
         all += toolsShots(ready: ready, scanned: tidied, results: everything + clutter, apps: apps, now: now, small: small)
@@ -385,7 +371,7 @@ enum Snapshots {
         return all
     }
 
-    /// Made-up finds for every Cleanup tool: Mail Attachments finds nothing.
+    /// Made-up finds for every Tidy Up tool: Mail Attachments finds nothing.
     private static func sampleFinds(_ now: Date) -> [ToolResults] {
         let home = NSHomeDirectory()
         var inode: UInt64 = 1000

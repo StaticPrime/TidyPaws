@@ -148,7 +148,7 @@ enum PanelSnapshots {
         var attentionFacts = typicalFacts
         attentionFacts.fullDiskAccess = false
         attentionFacts.updateAvailable = "1.2"
-        attentionFacts.work = WorkProgress(tool: .developerJunk, tools: Tool.cleanup, kind: .scanning,
+        attentionFacts.work = WorkProgress(tool: .developerJunk, tools: Tool.tidyUp, kind: .scanning,
                                            bytes: 8_700_000_000)
         attentionFacts.unusedApps = 7
 

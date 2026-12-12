@@ -64,12 +64,12 @@ enum Theme {
     // and on a card there (white at 0.08 over it), white words read at 5.6:1 or better and the softer white at 4.9:1.
     // The glow is kept from behind words.
 
-    /// Cleanup: a deep teal.
-    static let cleanupTop = Color(nsColor: hex(0x0F6452))
-    static let cleanupBottom = Color(nsColor: hex(0x052620))
-    /// Tidy Up: a deep green.
-    static let tidyUpTop = Color(nsColor: hex(0x2E5A2A))
-    static let tidyUpBottom = Color(nsColor: hex(0x0C1F0B))
+    /// Tidy Up: a deep teal.
+    static let tidyUpTop = Color(nsColor: hex(0x0F6452))
+    static let tidyUpBottom = Color(nsColor: hex(0x052620))
+    /// Deep Clean: a deep green.
+    static let deepCleanTop = Color(nsColor: hex(0x2E5A2A))
+    static let deepCleanBottom = Color(nsColor: hex(0x0C1F0B))
     /// Speed: a deep berry.
     static let speedTop = Color(nsColor: hex(0x7A1E45))
     static let speedBottom = Color(nsColor: hex(0x290818))
@@ -105,7 +105,7 @@ enum Theme {
     static let onBackdropSecondary = Color.white.opacity(0.88)
     /// What cards on a backdrop are filled with.
     static let cardFill = Color.white.opacity(0.08)
-    /// TidyPaws' teal for words on Activity's backdrop or a card on it (4.5:1 or better); too light for Cleanup's cards.
+    /// TidyPaws' teal for words on Activity's backdrop or a card on it (4.5:1 or better); too light for Tidy Up's cards.
     static let onBackdropAccent = Color(nsColor: hex(0x7FE5CB))
     /// Something that needs attention, on a backdrop or a dark note (5:1 or better); not on a card.
     static let onBackdropCaution = Color(nsColor: hex(0xFFD48A))

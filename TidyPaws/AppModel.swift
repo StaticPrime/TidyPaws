@@ -8,14 +8,14 @@ import TidyPawsKit
 @MainActor
 final class AppModel {
     enum Page: String, CaseIterable, Identifiable {
-        case tidyUp, cleanup, speed, applications, clutter, spaceMap, cloudFolders, privacy, tools, activity
+        case deepClean, tidyUp, speed, applications, clutter, spaceMap, cloudFolders, privacy, tools, activity
 
         var id: Self { self }
 
         var title: String {
             switch self {
+            case .deepClean: "Deep Clean"
             case .tidyUp: "Tidy Up"
-            case .cleanup: "Cleanup"
             case .speed: "Speed"
             case .applications: "Applications"
             case .clutter: "Clutter"
@@ -27,10 +27,12 @@ final class AppModel {
             }
         }
 
-        var symbol: String {
+        /// The system symbol for a section in the sidebar; nil for Tidy Up, whose broom sweeping is drawn (`SweepingBroom`)
+        /// because the system's symbols have no broom.
+        var symbol: String? {
             switch self {
-            case .tidyUp: "wand.and.stars"
-            case .cleanup: "sparkles"
+            case .deepClean: "wand.and.stars"
+            case .tidyUp: nil
             case .speed: "gauge.with.dots.needle.67percent"
             case .applications: "square.grid.2x2.fill"
             case .clutter: "tray.full.fill"
@@ -45,8 +47,8 @@ final class AppModel {
         /// What a section is for, as its landing page says.
         var purpose: String {
             switch self {
-            case .tidyUp: "Look over your whole Mac at once, and tidy what’s safe to clean in one go."
-            case .cleanup: "Clear out what apps leave lying around, and get the space back."
+            case .deepClean: "Look over your whole Mac at once, and clean what’s safe in one go."
+            case .tidyUp: "Clear out what apps leave lying around, and get the space back."
             case .speed: "Run the maintenance that fixes what’s slow, choose what starts by itself, and quit the apps using the most."
             case .applications: "See every app with everything it keeps around your Mac, and remove the ones you no longer use."
             case .clutter: "Find big files you’ve forgotten, copies of the same file, pictures that look alike, and what’s piled up in Downloads."
@@ -61,8 +63,8 @@ final class AppModel {
         /// The tools a section scans with, together.
         var tools: [Tool] {
             switch self {
-            case .tidyUp: Tool.cleanup + [.downloads]
-            case .cleanup: Tool.cleanup
+            case .deepClean: Tool.tidyUp + [.downloads]
+            case .tidyUp: Tool.tidyUp
             case .speed: Tool.speed
             case .applications: [.uninstaller, .leftovers]
             case .clutter: Tool.clutter
@@ -92,7 +94,7 @@ final class AppModel {
 
     enum SettingsTab: String, CaseIterable { case general, menuBar, integrations, ignoreList }
 
-    var page = Page.tidyUp
+    var page = Page.deepClean
     var settingsTab = SettingsTab.general
     /// Set to have the window open Settings.
     var wantsSettings = false
@@ -154,7 +156,7 @@ final class AppModel {
     /// The apps using the most, read every two seconds while Heavy Apps is open.
     var heavyApps: [HeavyApp]?
     var heavyOrder = HeavyOrder.memory
-    /// HealthyPaws as last asked, for Tidy Up; nil until it has been.
+    /// HealthyPaws as last asked, for Deep Clean; nil until it has been.
     var protection: Protection?
     /// Whether TidyPaws works with HealthyPaws: the person's answer, given here or in HealthyPaws, whichever was later.
     var healthyPawsConsent = AppModel.savedHealthyPawsConsent()
@@ -163,8 +165,6 @@ final class AppModel {
     @ObservationIgnored var askingHealthyPaws = false
     /// What's being looked for on Tools.
     var toolsSearch = ""
-    /// Set to ask before Screen Cleaning turns the screens black.
-    var confirmingScreenCleaning = false
 
     enum AppsSection: Hashable { case uninstaller, updater }
 
@@ -469,7 +469,7 @@ final class AppModel {
         self.page = page
     }
 
-    /// Scans with every tool of a section. Tidy Up then looks at Speed and the apps too, unless it was stopped.
+    /// Scans with every tool of a section. Deep Clean then looks at Speed and the apps too, unless it was stopped.
     func scan(_ page: Page) {
         go(page)
         Task {
@@ -478,7 +478,7 @@ final class AppModel {
             } else {
                 let found = await send(.scan(page.tools))?.found ?? []
                 for one in found { show(one) }
-                guard page == .tidyUp, !found.isEmpty, !found.contains(where: \.isPartial) else { return }
+                guard page == .deepClean, !found.isEmpty, !found.contains(where: \.isPartial) else { return }
                 if let report = await send(.lookAtSpeed)?.speed { take(speed: report) }
                 if let inventory = await send(.scanApps)?.apps { show(inventory) }
             }
@@ -692,7 +692,7 @@ final class AppModel {
     /// Has Clutter look in `folder`, or the home folder when nil.
     func lookForClutter(in folder: String?) {
         if let folder, Clutter.isLeftOut(folder, home: NSHomeDirectory()) {
-            problem = "Clutter looks through your own files, so it never looks in Library, Applications, hidden folders or macOS’s own folders, where apps keep what’s theirs. Cleanup and Applications look there, knowing what each thing is."
+            problem = "Clutter looks through your own files, so it never looks in Library, Applications, hidden folders or macOS’s own folders, where apps keep what’s theirs. Tidy Up and Applications look there, knowing what each thing is."
             return
         }
         var settings = settings
@@ -800,8 +800,8 @@ final class AppModel {
     func open(_ urls: [URL]) {
         for url in urls where url.scheme == HelperNames.urlScheme {
             switch url.host() {
+            case "deepclean": go(.deepClean)
             case "tidyup": go(.tidyUp)
-            case "cleanup": go(.cleanup)
             case "speed": go(.speed)
             case "applications": go(.applications)
             case "leftovers":
@@ -815,10 +815,6 @@ final class AppModel {
             case "cloud": go(.cloudFolders)
             case "privacy": go(.privacy)
             case "tools": go(.tools)
-            case "screencleaning":
-                // From the reminder: asks first, as Tools does.
-                go(.tools)
-                confirmingScreenCleaning = true
             case "activity": go(.activity)
             case "settings":
                 // tidypaws://settings/menubar opens at that tab.

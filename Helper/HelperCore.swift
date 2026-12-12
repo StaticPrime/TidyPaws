@@ -16,7 +16,7 @@ final class HelperCore {
     /// Goes up whenever Activity changes.
     var revision = 0
     var updateAvailable: String? { didSet { if updateAvailable != oldValue { onChange() } } }
-    /// The menu bar monitor's verdict on the Mac, for the window's Tidy Up.
+    /// The menu bar monitor's verdict on the Mac, for the window's Deep Clean.
     var health: HealthVerdict? { didSet { if health != oldValue { onChange() } } }
     var onChange: () -> Void = {}
     var checkForAppUpdates: () -> Void = {}
@@ -245,7 +245,7 @@ final class HelperCore {
     private static func ordered(_ tools: [Tool]) -> [Tool] { Tool.allCases.filter(tools.contains) }
 
     /// Scans with each tool in turn, as one piece of work: the window shows one scan, and Stop ends all of it.
-    /// Cleanup's tools need the rules; Clutter's look at the person's own files, and Privacy at what browsers and macOS
+    /// Tidy Up's tools need the rules; Clutter's look at the person's own files, and Privacy at what browsers and macOS
     /// keep, and don't.
     private func scan(_ tools: [Tool]) async -> HelperReply {
         let tools = Self.ordered(tools).filter { $0.usesRules || Tool.clutter.contains($0) || $0 == .privacy }
@@ -282,11 +282,11 @@ final class HelperCore {
         return HelperReply(snapshot: snapshot, found: found)
     }
 
-    /// A scheduled scan: every Cleanup tool, as a dry run, keeping what's found for the window as a scan from it would.
+    /// A scheduled scan: every Tidy Up tool, as a dry run, keeping what's found for the window as a scan from it would.
     /// Nil when something else is under way.
     func scanOnSchedule() async -> [ToolResults]? {
         guard work == nil else { return nil }
-        return await scan(Tool.cleanup).found
+        return await scan(Tool.tidyUp).found
     }
 
     /// Removes what was chosen from each tool's last scan, tool by tool, as one piece of work with one report. Each

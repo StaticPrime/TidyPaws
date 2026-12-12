@@ -2,7 +2,7 @@ import SwiftUI
 import TidyPawsKit
 
 /// Every tool in one place, by section, with the ones starred kept at the top. Each opens where it lives, at what it
-/// last found; Screen Cleaning, which isn't part of any section, starts from here.
+/// last found.
 struct ToolsView: View {
     @Bindable var model: AppModel
     /// The starred tools, by id, in the order they were starred.
@@ -12,26 +12,25 @@ struct ToolsView: View {
     static var sampleFavorites: String?
     #endif
 
-    private static let sections: [(title: String, entries: [ToolEntry])] = [
-        ("Cleanup", Tool.cleanup.map(ToolEntry.tool)),
-        ("Speed", Tool.speed.map(ToolEntry.tool)),
-        ("Applications", [.tool(.uninstaller), .tool(.leftovers), .tool(.updater)]),
-        ("Clutter", Tool.clutter.map(ToolEntry.tool)),
-        ("Disk Space", [.tool(.spaceMap), .tool(.cloudFolders)]),
-        ("Privacy", [.tool(.privacy)]),
-        ("Extras", [.screenCleaning]),
+    private static let sections: [(title: String, tools: [Tool])] = [
+        ("Tidy Up", Tool.tidyUp),
+        ("Speed", Tool.speed),
+        ("Applications", [.uninstaller, .leftovers, .updater]),
+        ("Clutter", Tool.clutter),
+        ("Disk Space", [.spaceMap, .cloudFolders]),
+        ("Privacy", [.privacy]),
     ]
 
     var body: some View {
-        let shown = Self.sections.compactMap { section -> (title: String, entries: [ToolEntry])? in
-            let entries = section.entries.filter { matches($0, in: section.title) }
-            return entries.isEmpty ? nil : (section.title, entries)
+        let shown = Self.sections.compactMap { section -> (title: String, tools: [Tool])? in
+            let tools = section.tools.filter { matches($0, in: section.title) }
+            return tools.isEmpty ? nil : (section.title, tools)
         }
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 header
                 if model.toolsSearch.isEmpty, !favorites.isEmpty { group("Favorites", favorites) }
-                ForEach(shown, id: \.title) { shown in group(shown.title, shown.entries) }
+                ForEach(shown, id: \.title) { shown in group(shown.title, shown.tools) }
                 if shown.isEmpty {
                     VStack(spacing: 8) {
                         Image(systemName: "magnifyingglass").font(.system(size: 30))
@@ -81,28 +80,28 @@ struct ToolsView: View {
         }
     }
 
-    private func group(_ title: String, _ entries: [ToolEntry]) -> some View {
+    private func group(_ title: String, _ tools: [Tool]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Theme.onBackdrop)
                 .accessibilityAddTraits(.isHeader)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 330), spacing: 14, alignment: .top)], spacing: 14) {
-                ForEach(entries) { tile($0) }
+                ForEach(tools) { tile($0) }
             }
         }
     }
 
-    private func tile(_ entry: ToolEntry) -> some View {
-        let starred = favoriteIDs.contains(entry.id)
-        let last = entry.tool.flatMap(model.lastLook)
+    private func tile(_ tool: Tool) -> some View {
+        let starred = favoriteIDs.contains(tool.rawValue)
+        let last = model.lastLook(tool)
         let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
-        return Button { open(entry) } label: {
+        return Button { model.open(tool) } label: {
             HStack(alignment: .top, spacing: 14) {
-                IconTile(symbol: entry.symbol, palette: entry.palette, size: 42)
+                IconTile(symbol: tool.symbol, palette: TilePalette.of(tool), size: 42)
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(entry.title).font(.headline).foregroundStyle(Theme.onBackdrop)
-                    Text(entry.purpose)
+                    Text(tool.title).font(.headline).foregroundStyle(Theme.onBackdrop)
+                    Text(tool.purpose)
                         .font(.callout)
                         .foregroundStyle(Theme.onBackdropSecondary)
                         .lineLimit(3, reservesSpace: true)
@@ -123,7 +122,7 @@ struct ToolsView: View {
         }
         .buttonStyle(.plain)
         .overlay(alignment: .topTrailing) {
-            Button { toggle(entry) } label: {
+            Button { toggle(tool) } label: {
                 Image(systemName: starred ? "star.fill" : "star")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(starred ? Theme.onBackdropCaution : Theme.onBackdropSecondary)
@@ -133,13 +132,13 @@ struct ToolsView: View {
             .buttonStyle(.plain)
             .padding(8)
             .help(starred ? "Remove from Favorites" : "Add to Favorites")
-            .accessibilityLabel(starred ? "Remove \(entry.title) from Favorites" : "Add \(entry.title) to Favorites")
+            .accessibilityLabel(starred ? "Remove \(tool.title) from Favorites" : "Add \(tool.title) to Favorites")
         }
         .contextMenu {
-            Button(entry == .screenCleaning ? "Start…" : "Open") { open(entry) }
-            Button(starred ? "Remove from Favorites" : "Add to Favorites") { toggle(entry) }
+            Button("Open") { model.open(tool) }
+            Button(starred ? "Remove from Favorites" : "Add to Favorites") { toggle(tool) }
         }
-        .accessibilityHint(entry.purpose)
+        .accessibilityHint(tool.purpose)
     }
 
     // MARK: Favorites and search
@@ -151,61 +150,18 @@ struct ToolsView: View {
         return favoriteList.split(separator: ",").map(String.init)
     }
 
-    private var favorites: [ToolEntry] { favoriteIDs.compactMap(ToolEntry.init(id:)) }
+    private var favorites: [Tool] { favoriteIDs.compactMap(Tool.init(rawValue:)) }
 
-    private func toggle(_ entry: ToolEntry) {
-        var ids = favoriteIDs
-        if let index = ids.firstIndex(of: entry.id) { ids.remove(at: index) } else { ids.append(entry.id) }
+    /// Saves the stars again without any that no longer name a tool, such as Screen Cleaning's.
+    private func toggle(_ tool: Tool) {
+        var ids = favorites.map(\.rawValue)
+        if let index = ids.firstIndex(of: tool.rawValue) { ids.remove(at: index) } else { ids.append(tool.rawValue) }
         favoriteList = ids.joined(separator: ",")
     }
 
-    private func matches(_ entry: ToolEntry, in section: String) -> Bool {
+    private func matches(_ tool: Tool, in section: String) -> Bool {
         let words = model.toolsSearch.trimmingCharacters(in: .whitespaces)
         guard !words.isEmpty else { return true }
-        return [entry.title, entry.purpose, section].contains { $0.localizedStandardContains(words) }
+        return [tool.title, tool.purpose, section].contains { $0.localizedStandardContains(words) }
     }
-
-    private func open(_ entry: ToolEntry) {
-        switch entry {
-        case let .tool(tool): model.open(tool)
-        case .screenCleaning: model.confirmingScreenCleaning = true
-        }
-    }
-}
-
-/// A tile on Tools: one of TidyPaws' tools, or Screen Cleaning.
-enum ToolEntry: Hashable, Identifiable {
-    case tool(Tool)
-    case screenCleaning
-
-    init?(id: String) {
-        if id == "screenCleaning" {
-            self = .screenCleaning
-        } else if let tool = Tool(rawValue: id) {
-            self = .tool(tool)
-        } else {
-            return nil
-        }
-    }
-
-    var id: String {
-        switch self {
-        case let .tool(tool): tool.rawValue
-        case .screenCleaning: "screenCleaning"
-        }
-    }
-
-    var tool: Tool? {
-        if case let .tool(tool) = self { tool } else { nil }
-    }
-
-    var title: String { tool?.title ?? "Screen Cleaning" }
-
-    var purpose: String {
-        tool?.purpose ?? "Turns every screen black and has the keyboard and trackpad do nothing for a while, so you can wipe them."
-    }
-
-    var symbol: String { tool?.symbol ?? "sparkles" }
-
-    var palette: TilePalette { tool.map(TilePalette.of) ?? .violet }
 }

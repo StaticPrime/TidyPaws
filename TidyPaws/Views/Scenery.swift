@@ -12,8 +12,8 @@ struct SceneBackdrop: View {
 
     var body: some View {
         let colors = switch page {
+        case .deepClean: [Theme.deepCleanTop, Theme.deepCleanBottom]
         case .tidyUp: [Theme.tidyUpTop, Theme.tidyUpBottom]
-        case .cleanup: [Theme.cleanupTop, Theme.cleanupBottom]
         case .speed: [Theme.speedTop, Theme.speedBottom]
         case .applications: [Theme.applicationsTop, Theme.applicationsBottom]
         case .clutter: [Theme.clutterTop, Theme.clutterBottom]
@@ -108,7 +108,7 @@ private struct PillButton: View {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         configuration.label
             .font(.body.weight(.semibold))
-            .foregroundStyle(prominent ? Theme.cleanupBottom : Theme.onBackdrop)
+            .foregroundStyle(prominent ? Theme.tidyUpBottom : Theme.onBackdrop)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .background {
@@ -175,7 +175,7 @@ private struct PawCapsule<Label: View>: View {
     let pressed: Bool
     @Environment(\.isEnabled) private var isEnabled
 
-    private var ink: Color { look == .white ? Theme.cleanupBottom : .white }
+    private var ink: Color { look == .white ? Theme.tidyUpBottom : .white }
 
     var body: some View {
         HStack(spacing: 9) {
@@ -269,9 +269,9 @@ struct TilePalette {
     static func of(_ tool: Tool) -> TilePalette { at(Tool.allCases.firstIndex(of: tool) ?? 0) }
 }
 
-/// A section's icon in the sidebar: a white symbol on frosted glass.
+/// A section's icon in the sidebar: its white symbol, or Tidy Up's broom, on frosted glass.
 struct SectionIcon: View {
-    let symbol: String
+    let page: AppModel.Page
     var selected = false
 
     var body: some View {
@@ -284,10 +284,15 @@ struct SectionIcon: View {
                                                   startPoint: .top, endPoint: .bottom), lineWidth: 1)
             }
             .overlay {
-                Image(systemName: symbol)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
+                Group {
+                    if let symbol = page.symbol {
+                        Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
+                    } else {
+                        SweepingBroom().frame(width: 22, height: 22)
+                    }
+                }
+                .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
             }
             .frame(width: 34, height: 34)
             .shadow(color: .black.opacity(0.2), radius: 4, y: 2)

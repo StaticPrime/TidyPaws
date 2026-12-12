@@ -17,8 +17,8 @@ struct Sidebar: View {
                 .padding(.horizontal, 6)
                 .padding(.bottom, 16)
                 .accessibilityAddTraits(.isHeader)
+            item(.deepClean)
             item(.tidyUp)
-            item(.cleanup)
             item(.speed)
             item(.applications)
             item(.clutter)
@@ -51,7 +51,7 @@ struct Sidebar: View {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         return Button { model.go(page) } label: {
             HStack(spacing: 11) {
-                SectionIcon(symbol: page.symbol, selected: selected)
+                SectionIcon(page: page, selected: selected)
                 Text(page.title)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Theme.onBackdrop)
@@ -98,8 +98,8 @@ struct Sidebar: View {
 
     /// How much a section's scan found that hasn't been dealt with yet; nil when there's nothing waiting.
     private func waiting(_ page: AppModel.Page) -> Int64? {
-        // What Tidy Up found is Cleanup's and Clutter's, which say so themselves.
-        guard page != .tidyUp else { return nil }
+        // What Deep Clean found is Tidy Up's and Clutter's, which say so themselves.
+        guard page != .deepClean else { return nil }
         let bytes = model.foundBytes(page.tools)
         return bytes > 0 ? bytes : nil
     }

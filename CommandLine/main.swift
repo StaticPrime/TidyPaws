@@ -5,8 +5,8 @@ import TidyPawsKit
 // It only ever looks: cleaning is the window's. The Helper knows it by its code signature, and answers no unsigned copy.
 
 extension Tool {
-    /// The tools `scan` takes: Cleanup's, Clutter's and Privacy.
-    static let scannable = Tool.cleanup + Tool.clutter + [.privacy]
+    /// The tools `scan` takes: Tidy Up's, Clutter's and Privacy.
+    static let scannable = Tool.tidyUp + Tool.clutter + [.privacy]
 
     /// How the command names it: "system-junk".
     var argument: String {
@@ -28,7 +28,7 @@ let usage = """
            tidypaws activity [--json]
            tidypaws tools
 
-    scan       has TidyPaws Helper look for what each TOOL (or every Cleanup tool) would clean, and lists it.
+    scan       has TidyPaws Helper look for what each TOOL (or every Tidy Up tool) would clean, and lists it.
                Clutter's tools look in the folder last chosen in the window, or the home folder. Privacy lists
                what each browser profile and macOS keep, reading their databases without changing them. Nothing
                is removed.
@@ -132,7 +132,7 @@ func run(_ arguments: [String]) async throws -> Int32 {
         var tools: [Tool] = []
         for name in rest {
             if name == "all" {
-                tools += Tool.cleanup
+                tools += Tool.tidyUp
             } else if let tool = Tool.scannable.first(where: { $0.argument == name || $0.rawValue == name }) {
                 tools.append(tool)
             } else {

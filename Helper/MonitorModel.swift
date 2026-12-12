@@ -11,15 +11,15 @@ nonisolated struct HelperFacts: Sendable, Equatable {
     /// Apps not opened for six months, when Applications has looked at the apps.
     var unusedApps = 0
     var fullDiskAccess = true
-    /// When Cleanup last scanned, or last cleaned up: whichever was later.
+    /// When Tidy Up last scanned, or last cleaned up: whichever was later.
     var lastScan: Date?
     var updateAvailable: String?
     /// The scan or clean-up under way.
     var work: WorkProgress?
 
-    /// What Cleanup's last scan found to clean, as it ticks it to begin with: the Trash is counted on its own.
+    /// What Tidy Up's last scan found to clean, as it ticks it to begin with: the Trash is counted on its own.
     var junkBytes: Int64 {
-        summaries.filter { Tool.cleanup.contains($0.tool) && $0.tool != .trashBins }.reduce(0) { $0 + $1.selectedBytes }
+        summaries.filter { Tool.tidyUp.contains($0.tool) && $0.tool != .trashBins }.reduce(0) { $0 + $1.selectedBytes }
     }
 }
 
@@ -47,7 +47,7 @@ final class MonitorModel {
     /// Sends an alert as a notification, and takes back those that no longer stand: set by the Helper.
     @ObservationIgnored var tell: (MonitorAlert) -> Void = { _ in }
     @ObservationIgnored var withdraw: (Set<String>) -> Void = { _ in }
-    /// Told the verdict each time it's worked out, so the window's Tidy Up can say the same.
+    /// Told the verdict each time it's worked out, so the window's Deep Clean can say the same.
     @ObservationIgnored var onVerdict: (HealthVerdict) -> Void = { _ in }
 
     @ObservationIgnored private let sampler = MonitorSampler()
@@ -65,7 +65,7 @@ final class MonitorModel {
     static let alertInterval: TimeInterval = 60
     /// The same alert is sent at most once a day, however often it comes and goes.
     static let tellAgainAfter: TimeInterval = 24 * 60 * 60
-    /// When Cleanup last scanned, kept between launches, since a scan's results last only until the Helper quits.
+    /// When Tidy Up last scanned, kept between launches, since a scan's results last only until the Helper quits.
     private static let lastScanKey = "monitorLastScan"
 
     /// `folder`: where the alerts' record is kept; nil keeps it only in memory.
@@ -141,10 +141,10 @@ final class MonitorModel {
 
     // MARK: Health
 
-    /// What the Helper knows now. Cleanup's last scan is remembered, so health can say how long ago it was.
+    /// What the Helper knows now. Tidy Up's last scan is remembered, so health can say how long ago it was.
     func update(facts new: HelperFacts) {
         var new = new
-        let scanned = new.summaries.filter { Tool.cleanup.contains($0.tool) }.map(\.scannedAt).max()
+        let scanned = new.summaries.filter { Tool.tidyUp.contains($0.tool) }.map(\.scannedAt).max()
         let remembered = UserDefaults.standard.object(forKey: Self.lastScanKey) as? Date
         if let scanned, remembered.map({ scanned > $0 }) ?? true {
             UserDefaults.standard.set(scanned, forKey: Self.lastScanKey)

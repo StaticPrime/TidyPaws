@@ -107,7 +107,7 @@ final class MenuBar: NSObject {
         item?.menu = nil
     }
 
-    @objc private func openApp() { HelperDelegate.open("cleanup") }
+    @objc private func openApp() { HelperDelegate.open("tidyup") }
     @objc private func checkForUpdates() { onCheckForUpdates() }
     @objc private func settings() { HelperDelegate.open("settings") }
     @objc private func about() { AboutWindowController.show() }

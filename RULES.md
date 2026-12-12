@@ -150,7 +150,7 @@ State, Cookies, Logs, Containers, and `/Library`'s Application Support, Caches a
   parts of the ID, such as `com.google`);
 - Launch Services knows of no app with it anywhere else, such as on another drive;
 - it isn't a framework or service many apps share (Sparkle, Squirrel, Crashlytics, Sentry and the like), macOS's own
-  (`com.apple.*`, printing's `org.cups.*`, Shortcuts' `is.workflow.*`), a protected app's, or a tool a Cleanup rule
+  (`com.apple.*`, printing's `org.cups.*`, Shortcuts' `is.workflow.*`), a protected app's, or a tool a Tidy Up rule
   names in full;
 - nothing in it has changed for 30 days, and nothing an installed app's uninstaller would find overlaps it.
 

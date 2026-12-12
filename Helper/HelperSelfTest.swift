@@ -16,7 +16,7 @@ enum HelperSelfTest {
             let book = try RuleBook.bundled(environment: environment, neverTouch: neverTouch)
             print("Rules: \(book.rules.count), all pass the rules for rules.")
             print("Full Disk Access: \(Access.hasFullDiskAccess(home: environment.home) ? "given" : "not given")")
-            for tool in Tool.cleanup {
+            for tool in Tool.tidyUp {
                 // Only where the person may write: macOS keeps writing its own logs, and TidyPaws couldn't.
                 let places = book.places(for: tool, in: environment).filter { access($0, W_OK) == 0 }
                 let before = places.map(listing)
