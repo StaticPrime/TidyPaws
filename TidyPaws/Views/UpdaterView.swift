@@ -18,7 +18,7 @@ struct UpdaterPanel: View {
             if let checking { UpdaterProgress(model: model, work: checking) }
             notes
             if let updates = model.appUpdates {
-                if updates.candidates.isEmpty, updates.appStoreApps.isEmpty {
+                if updates.candidates.isEmpty {
                     upToDate(updates)
                 } else {
                     list(updates)
@@ -95,7 +95,6 @@ struct UpdaterPanel: View {
                     UpdateRow(model: model, candidate: candidate, outcome: model.updateOutcomes[candidate.appPath])
                     Divider().padding(.leading, 76)
                 }
-                if !updates.appStoreApps.isEmpty { AppStoreRow(updates: updates) }
                 if !updates.problems.isEmpty { ProblemsRow(problems: updates.problems) }
             }
             .padding(.vertical, 6)
@@ -247,50 +246,6 @@ private struct UpdateRow: View {
                       ? "Downloads it, checks it’s from \(candidate.appName)’s developer, then opens its installer"
                       : "Downloads it, checks it’s from \(candidate.appName)’s developer, then quits \(candidate.appName) and puts the new version in")
         }
-    }
-}
-
-/// The App Store's apps: it updates them. Those Apple said have a newer version are listed above; this says what
-/// Apple's answer didn't cover, or that Apple wasn't asked.
-private struct AppStoreRow: View {
-    let updates: AppUpdates
-
-    var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "bag")
-                .font(.title2)
-                .foregroundStyle(Theme.accentText)
-                .frame(width: 44, height: 44)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("\(Words.count(updates.appStoreApps.count, "app")) from the App Store").font(.headline)
-                Text(Self.words(updates))
-                    .font(.callout)
-                    .foregroundStyle(Theme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer()
-            Button("Open App Store Updates") {
-                if let url = URL(string: "macappstore://showUpdatesPage") { NSWorkspace.shared.open(url) }
-            }
-        }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
-    }
-}
-
-extension AppStoreRow {
-    /// What Apple said about the App Store's apps, or that it wasn't asked.
-    static func words(_ updates: AppUpdates) -> String {
-        guard let answer = updates.appStore else {
-            return "The App Store updates them itself. To see which have updates here, turn on “Ask Apple which App Store apps have updates” in Settings ▸ General."
-        }
-        if answer.problem != nil { return "The App Store updates them itself, and its Updates page shows which have updates." }
-        let newer = updates.candidates.filter { $0.source == .appStore }.count
-        let found = newer == 0 ? "Apple says none has an update."
-            : newer == 1 ? "Apple says one has an update, listed above." : "Apple says \(newer) have updates, listed above."
-        guard !answer.unanswered.isEmpty else { return found + " The App Store installs them." }
-        let names = Words.list(answer.unanswered.map(UpdateWords.name))
-        return found + " Apple’s answer didn’t cover \(names), sold for iPhone and iPad too or not in this country’s store: the App Store’s Updates page shows theirs."
     }
 }
 
