@@ -176,12 +176,12 @@ struct HealthTests {
         #expect(verdict { $0.batteryCondition = nil }.health == .good)
     }
 
-    @Test("Junk from 1 GB and a Trash from 2 GB need a tidy")
+    @Test("Junk from 1 GB and a Trash over 2 GB need a tidy")
     func junkAndTrash() {
         #expect(verdict { $0.junkBytes = 1_000_000_000 }.reasons.map(\.kind) == [.junk])
         #expect(verdict { $0.junkBytes = 999_999_999 }.health == .good)
-        #expect(verdict { $0.trashBytes = 2_000_000_000 }.reasons.map(\.kind) == [.trash])
-        #expect(verdict { $0.trashBytes = 1_999_999_999 }.health == .good)
+        #expect(verdict { $0.trashBytes = 2_000_000_001 }.reasons.map(\.kind) == [.trash])
+        #expect(verdict { $0.trashBytes = 2_000_000_000 }.health == .good)
         #expect(verdict { $0.junkBytes = 1_000_000_000 }.health == .needsTidy)
     }
 

@@ -131,7 +131,8 @@ public struct HealthVerdict: Codable, Sendable, Equatable {
         if inputs.junkBytes >= thresholds.junkBytes {
             add(.junk, .needsTidy, "\(MonitorAlerts.bytes(inputs.junkBytes)) of junk was found since your last tidy.")
         }
-        if inputs.trashBytes >= thresholds.trashBytes {
+        // Over the limit, as the menu bar's alert has it, so the two agree.
+        if inputs.trashBytes > thresholds.trashBytes {
             add(.trash, .needsTidy, "The Trash holds \(MonitorAlerts.bytes(inputs.trashBytes)).")
         }
         if inputs.pendingUpdates > 0 {

@@ -426,46 +426,48 @@ struct PanelTile<Graphic: View>: View {
 }
 
 /// The next thing worth doing, from the reasons behind Mac Health, one at a time: what it is, and the button that takes
-/// you there in TidyPaws. With more than one, arrows step through them.
+/// you there in TidyPaws. With more than one, arrows step through them. With nothing to do, it isn't there.
 struct NextStepCard: View {
     let monitor: MonitorModel
     @State private var index = 0
 
     var body: some View {
         let reasons = monitor.verdict.reasons
-        let shown = reasons.isEmpty ? nil : reasons[min(index, reasons.count - 1)]
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
-                Text("Next Step")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(PanelLook.text)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                if reasons.count > 1 { pager(count: reasons.count) }
-            }
-            HStack(alignment: .top, spacing: 14) {
-                PanelIcon(symbol: shown.map(Self.symbol) ?? "checkmark.seal.fill",
-                          palette: shown.map { $0.level == .needsAttention ? .coral : .amber } ?? .teal, size: 40)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(shown.map(Self.title) ?? "Nothing needs doing")
-                        .font(.system(size: 14, weight: .semibold))
+        if !reasons.isEmpty {
+            let shown = reasons[min(index, reasons.count - 1)]
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 6) {
+                    Text("Next Step")
+                        .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(PanelLook.text)
-                    Text(shown?.text ?? "There’s room on your startup disk, and nothing is waiting to be cleaned up or updated.")
-                        .font(.system(size: 12.5))
-                        .foregroundStyle(PanelLook.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let shown, let next = MonitorPanelView.nextStep(shown) {
-                        PawButton(next.title, look: .teal, compact: true) { monitor.onOpen(next.page) }
-                            .padding(.top, 8)
-                    }
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    if reasons.count > 1 { pager(count: reasons.count) }
                 }
-                Spacer(minLength: 0)
+                HStack(alignment: .top, spacing: 14) {
+                    PanelIcon(symbol: Self.symbol(shown), palette: shown.level == .needsAttention ? .coral : .amber,
+                              size: 40)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(Self.title(shown))
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(PanelLook.text)
+                        Text(shown.text)
+                            .font(.system(size: 12.5))
+                            .foregroundStyle(PanelLook.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let next = MonitorPanelView.nextStep(shown) {
+                            PawButton(next.title, look: .teal, compact: true) { monitor.onOpen(next.page) }
+                                .padding(.top, 8)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .panelCard()
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .panelCard()
+            .onChange(of: reasons.map(\.kind)) { index = 0 }
         }
-        .onChange(of: reasons.map(\.kind)) { index = 0 }
     }
 
     private func pager(count: Int) -> some View {
