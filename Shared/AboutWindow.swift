@@ -83,32 +83,8 @@ struct AboutView: View {
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
                 .padding(.top, 8)
-            Credits()
-                .padding(.top, 10)
         }
         .padding(EdgeInsets(top: 0, leading: 30, bottom: 24, trailing: 30))
         .fixedSize()
-    }
-}
-
-/// What TidyPaws is built on.
-private struct Credits: View {
-    var body: some View {
-        VStack(spacing: 2) {
-            Text("TidyPaws’ cleaning rules are open for anyone to read.")
-            Text("It never sends anything about your Mac anywhere.")
-            Text("It includes work from Homebrew, BleachBit and d3-hierarchy.")
-                .padding(.top, 6)
-            if let licenses = AboutView.licenses {
-                Button("Show Licenses") {
-                    NSWorkspace.shared.activateFileViewerSelecting([licenses.appending(path: "LICENSING.md")])
-                }
-                .buttonStyle(.link)
-                .foregroundStyle(.tint)
-            }
-        }
-        .font(.system(size: 10))
-        .foregroundStyle(.secondary)
-        .multilineTextAlignment(.center)
     }
 }
