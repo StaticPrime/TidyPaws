@@ -1,12 +1,68 @@
 #!/bin/sh
-# TidyPaws' installer runs this as root once it has put TidyPaws.app in /Applications. It closes any TidyPaws Helper left
-# running from the version before, for everyone logged in: macOS opens it again from the new one. On a first install
-# there's none, and the app sets the Helper up when it's first opened. It always ends well: TidyPaws is installed
-# whatever becomes of an old Helper.
+# TidyPaws' installer runs this as root once it has put TidyPaws.app in /Applications. For everyone logged in whose
+# TidyPaws Helper is registered, it has the new TidyPaws register the Helper again (`TidyPaws -TPRefreshHelper YES`),
+# which closes the Helper from the version before and opens the new one. macOS checks the Helper against the copy of
+# TidyPaws that registered it, signature and all, and refuses to open a Helper that doesn't match: without this, a
+# registration left by the version before, or by a debug build, keeps the new Helper from opening. On a first install
+# there's none, and the app sets the Helper up when it's first opened. What it does goes to /var/log/install.log. It
+# always ends well: TidyPaws is installed whatever becomes of an old Helper.
+#
+# macOS's installer passes the package, the install location and the volume it installed on ($3, / for the startup
+# disk). To try it without root:
+#
+#   TIDYPAWS_POSTINSTALL_DRY_RUN=1 TIDYPAWS_POSTINSTALL_APP=path/to/TidyPaws.app Installer/scripts/postinstall
+#
+# A dry run prints the commands that would change anything instead of running them. TIDYPAWS_POSTINSTALL_APP, heeded in
+# a dry run only, names the app to open; without it, that's the one in /Applications.
 PATH=/bin:/sbin:/usr/bin:/usr/sbin
 export PATH
 
-if pkill -f "LoginItems/TidyPaws Helper.app/Contents/MacOS/TidyPaws Helper"; then
-    echo "TidyPaws postinstall: closed the Helper from the version before."
+LABEL=com.pugglesoft.TidyPaws.Helper
+say() { echo "TidyPaws postinstall: $*"; }
+
+volume=${3:-/}
+volume=${volume%/}
+app="$volume/Applications/TidyPaws.app"
+dry_run=false
+if [ "${TIDYPAWS_POSTINSTALL_DRY_RUN:-}" = 1 ]; then
+    dry_run=true
+    app=${TIDYPAWS_POSTINSTALL_APP:-$app}
+    say "a dry run: the commands that would change anything are only shown"
 fi
+
+# Runs a command that changes macOS, or in a dry run shows it. `quietly` also leaves out what the command says.
+act() {
+    if $dry_run; then echo "    would run: $*"; else "$@"; fi
+}
+quietly() {
+    if $dry_run; then echo "    would run: $*"; else "$@" > /dev/null 2>&1; fi
+}
+
+if [ -n "$volume" ]; then
+    say "installed on $volume, not the startup disk: TidyPaws registers its Helper when it's first opened on a Mac started from it"
+    exit 0
+fi
+if [ ! -x "$app/Contents/MacOS/TidyPaws" ]; then
+    say "$app has no TidyPaws to open, so no Helper is registered again"
+    exit 0
+fi
+
+# Everyone logged in to the Mac (each session's loginwindow runs as its user). The Helper is registered again only where
+# launchd has it, so it stays off for anyone who never opened TidyPaws, and for anyone who switched it off.
+users=$(ps -axo uid=,comm= | awk '$1 != 0 && $2 ~ /\/loginwindow$/ { print $1 }' | sort -un)
+[ -n "$users" ] || say "nobody is logged in: TidyPaws Helper opens when someone logs in"
+for uid in $users; do
+    if ! launchctl print "gui/$uid/$LABEL" > /dev/null 2>&1; then
+        say "user $uid: TidyPaws Helper isn't registered, so it's left as it is"
+        continue
+    fi
+    # Opened through LaunchServices, as the person, so it runs in their own session, where macOS registers the Helper.
+    # -n opens it even while an older TidyPaws is open; it quits again at once.
+    if act launchctl asuser "$uid" sudo -u "#$uid" open -g -j -n "$app" --args -TPRefreshHelper YES; then
+        say "user $uid: TidyPaws is registering its Helper again"
+    else
+        say "user $uid: TidyPaws couldn't be opened to register its Helper again, so launchd opens the new Helper as it is"
+        quietly launchctl kickstart -k "gui/$uid/$LABEL"
+    fi
+done
 exit 0

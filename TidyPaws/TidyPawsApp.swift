@@ -56,6 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
 
     func applicationWillFinishLaunching(_: Notification) {
+        if HelperRegistration.refreshIfAsked() { exit(0) }
         #if DEBUG
         if HelperRegistration.unregisterIfAsked() { exit(0) }
         if Snapshots.isWanted { return }

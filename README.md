@@ -223,7 +223,10 @@ You need Xcode 27 and a team to sign with.
 2. Open `TidyPaws.xcodeproj` and run, or use `Tools/dev-install.sh` to put the build in Applications.
 
 Running the app registers TidyPaws Helper as a login item. To take that back:
-`TidyPaws.app/Contents/MacOS/TidyPaws -TPUnregister YES`
+`TidyPaws.app/Contents/MacOS/TidyPaws -TPUnregister YES`. macOS holds the Helper to the signature of the copy that
+registered it, so a debug build and a release take turns badly: TidyPaws registers the Helper again when it doesn't
+answer, the installer does so for everyone logged in (`TidyPaws -TPRefreshHelper YES`), and the Helper quits when
+TidyPaws goes to the Trash.
 
 ### Tests
 

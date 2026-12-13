@@ -2,10 +2,10 @@ import AppKit
 import os
 import TidyPawsKit
 
-/// Help ▸ Uninstall TidyPaws…: closes TidyPaws Helper and takes it out of the login items, and, if the person asks,
-/// deletes TidyPaws' settings, Ignore List, Activity record and downloads. Then the Finder shows TidyPaws for the person
-/// to move to the Trash. Deleting the app alone would leave the Helper's login item behind. Nothing here is root's, so
-/// no password is asked for.
+/// Help ▸ Uninstall TidyPaws…: closes TidyPaws Helper, taking the broom out of the menu bar, and takes it out of the
+/// login items, and, if the person asks, deletes TidyPaws' settings, Ignore List, Activity record and downloads. Then the
+/// Finder shows TidyPaws for the person to move to the Trash. Deleting the app alone closes the Helper (see
+/// `AppRemovalWatch`) but leaves its login item behind. Nothing here is root's, so no password is asked for.
 @MainActor
 struct Uninstaller {
     let model: AppModel
@@ -45,9 +45,12 @@ struct Uninstaller {
         var problems: [String] = []
         model.letHelperGo()
         do {
-            try await HelperRegistration.unregister()
+            try await Task.detached { try HelperRegistration.unregisterAll() }.value
         } catch {
             problems.append("TidyPaws Helper is still in your login items (\(error.localizedDescription)). Remove it in System Settings ▸ General ▸ Login Items & Extensions.")
+        }
+        if await !Self.closeHelpers() {
+            problems.append("TidyPaws Helper couldn’t be closed.")
         }
         if erasing {
             Self.erasing = true
@@ -55,6 +58,24 @@ struct Uninstaller {
         }
         log.info("Uninstalled, with \(problems.count) problems\(erasing ? ", data deleted" : "", privacy: .public)")
         return problems
+    }
+
+    /// Closes any TidyPaws Helper still open, whichever copy of TidyPaws it came from, so the broom leaves the menu bar.
+    /// Taking the launch agent out of macOS closes the one it opened; a Helper from a copy registered elsewhere can stay.
+    /// Asked to quit first, then made to. Says whether none is left.
+    private static func closeHelpers() async -> Bool {
+        func open() -> [NSRunningApplication] {
+            NSRunningApplication.runningApplications(withBundleIdentifier: TidyIdentifiers.helper).filter { !$0.isTerminated }
+        }
+        for helper in open() { helper.terminate() }
+        for _ in 0 ..< 6 where !open().isEmpty {
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+        for helper in open() { helper.forceTerminate() }
+        for _ in 0 ..< 4 where !open().isEmpty {
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+        return open().isEmpty
     }
 
     /// Deletes what TidyPaws and its Helper keep in the home folder, and says what couldn't be deleted.

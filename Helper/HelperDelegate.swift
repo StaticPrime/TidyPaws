@@ -17,6 +17,9 @@ final class HelperDelegate: NSObject, NSApplicationDelegate {
     private let notices = Notices()
     private var appWatcher: AppWatcher?
     private var noticing: Task<Void, Never>?
+    /// Watches TidyPaws' own app, so the Helper goes with it.
+    private var removalWatch: AppRemovalWatch?
+    private var goingForGood: Task<Void, Never>?
     /// The schedule last seen, to notice when the person changes it.
     private var schedule: ScanSchedule?
     /// When the last scheduled scan was, or when the schedule was last set: its next time comes after that.
@@ -67,8 +70,34 @@ final class HelperDelegate: NSObject, NSApplicationDelegate {
         monitor.start()
         startSchedule()
         watchApps()
+        watchOwnApp()
         if !core.settings.startAtLogin { leaveIfNobodyNeedsIt(after: 5) }
         changed()
+    }
+
+    // MARK: TidyPaws itself going
+
+    /// Watches TidyPaws' app, so that dragging it to the Trash or deleting it takes the Helper, and the broom in the menu
+    /// bar, with it. Not for a Helper run on its own, outside TidyPaws.
+    private func watchOwnApp() {
+        let app = Self.app
+        guard Bundle.main.bundleURL.deletingLastPathComponent().lastPathComponent == "LoginItems",
+              AppRemovalWatch.isApp(at: app, identifier: TidyIdentifiers.app) else { return }
+        let watch = AppRemovalWatch(app: app, bundleIdentifier: TidyIdentifiers.app) { [weak self] in self?.leaveForGood() }
+        removalWatch = watch
+        watch.start()
+    }
+
+    /// TidyPaws is gone: the Helper quits, successfully, so launchd doesn't open it again, once any scan or clean-up
+    /// under way has finished.
+    private func leaveForGood() {
+        guard goingForGood == nil else { return }
+        goingForGood = Task { [weak self] in
+            while let self, core.isWorking {
+                try? await Task.sleep(for: .seconds(2))
+            }
+            NSApp.terminate(nil)
+        }
     }
 
     private func changed() {

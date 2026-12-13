@@ -1,5 +1,6 @@
 import AppKit
 import Observation
+import os
 import PuggleLink
 import TidyPawsKit
 
@@ -197,6 +198,9 @@ final class AppModel {
     @ObservationIgnored private var accessRestart = Date.distantPast
     /// Uninstalling: the Helper is being taken out of macOS, so nothing opens it again.
     @ObservationIgnored private var leaving = false
+    /// Whether the Helper's registration was made again this run, because the Helper never answered (see `connect`).
+    @ObservationIgnored private var reregistered = false
+    @ObservationIgnored private let log = Logger(subsystem: TidyIdentifiers.app, category: "Helper")
     /// Kept between runs: macOS may have the app quit and open again as Full Disk Access is given.
     private static let awaitingAccess = "awaitingFullDiskAccess"
     private static let fullDiskAccessPane =
@@ -230,6 +234,7 @@ final class AppModel {
         connecting?.cancel()
         connecting = Task { [weak self] in
             var wait = delay
+            var failures = 0
             while !Task.isCancelled {
                 try? await Task.sleep(for: wait)
                 guard let self, !Task.isCancelled else { return }
@@ -241,6 +246,15 @@ final class AppModel {
                     return
                 }
                 helper = HelperRegistration.register()
+                failures += 1
+                // Registered and switched on, yet never answering: macOS may be holding the Helper to another copy of
+                // TidyPaws' signature (a debug build, the version before) and refusing to open this one's. Registering
+                // again from this copy puts that right; once a run is enough.
+                if failures >= 4, helper == .enabled, !reregistered, !leaving {
+                    reregistered = true
+                    log.error("TidyPaws Helper is registered but not answering: registering it again")
+                    helper = await Task.detached { HelperRegistration.refresh() }.value
+                }
                 wait = .seconds(3)
             }
         }

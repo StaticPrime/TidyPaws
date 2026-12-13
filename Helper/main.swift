@@ -4,6 +4,9 @@ import AppKit
 // TidyPaws' window and the tidypaws command. macOS opens it at login, from the launch agent TidyPaws registers, and
 // whenever the window connects.
 
+// TidyPaws is in the Trash: the Helper leaves at once. Quitting successfully keeps launchd from opening it again.
+if AppRemovalWatch.isInTrash(Bundle.main.bundleURL) { exit(0) }
+
 // Opening a file that is only in iCloud would download it: TidyPaws never does.
 setiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_PROCESS, IOPOL_MATERIALIZE_DATALESS_FILES_OFF)
 
