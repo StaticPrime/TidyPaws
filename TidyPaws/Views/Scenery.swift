@@ -6,12 +6,16 @@ import TidyPawsKit
 // What the window's sections are drawn with: a deep gradient behind everything, translucent cards on it, paw-print
 // buttons for what to do next, and TidyPaws' pug on a glowing disc.
 
-/// A section's backdrop: a deep gradient, a soft light where the pictures are, and a darker foot.
+/// A section's backdrop: a deep gradient, a soft light where the pictures are, and a darker foot. Its colour is the one
+/// chosen in Settings ▸ General ▸ Background color, or with Rotating colors on, the section's own.
 struct SceneBackdrop: View {
     let page: AppModel.Page
+    @AppStorage(BackdropColor.key) private var chosen = BackdropColor.standard
+    @AppStorage(BackdropColor.rotatingKey) private var rotating = false
 
-    var body: some View {
-        let colors = switch page {
+    /// The section's own colours.
+    private var own: [Color] {
+        switch page {
         case .deepClean: [Theme.deepCleanTop, Theme.deepCleanBottom]
         case .tidyUp: [Theme.tidyUpTop, Theme.tidyUpBottom]
         case .speed: [Theme.speedTop, Theme.speedBottom]
@@ -23,6 +27,10 @@ struct SceneBackdrop: View {
         case .tools: [Theme.toolsTop, Theme.toolsBottom]
         case .activity: [Theme.activityTop, Theme.activityBottom]
         }
+    }
+
+    var body: some View {
+        let colors = rotating ? own : chosen.colors
         ZStack {
             LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
             RadialGradient(colors: [Theme.glow.opacity(0.2), .clear], center: UnitPoint(x: 0.34, y: 0.42),

@@ -31,6 +31,7 @@ private struct GeneralSettings: View {
 
     var body: some View {
         Form {
+            BackdropColorSettings()
             Section {
                 Toggle("Open TidyPaws Helper at login", isOn: setting(\.startAtLogin))
                 Text("The Helper scans and cleans for TidyPaws, and looks for new versions of it. It never removes anything by itself: only Clean, in this window, does. With this off, it runs only while TidyPaws is open.")

@@ -60,7 +60,8 @@ enum Theme {
 
     // MARK: The window's backdrops
 
-    // Each section of the window sits on a deep gradient of its own, the same in light and dark. On the lightest part,
+    // The window sits on a deep gradient, the same in light and dark: the one chosen in Settings (BackdropColor), or
+    // with Rotating colors on, each section's own, below. On the lightest part,
     // and on a card there (white at 0.08 over it), white words read at 5.6:1 or better and the softer white at 4.9:1.
     // The glow is kept from behind words.
 
@@ -105,8 +106,8 @@ enum Theme {
     static let onBackdropSecondary = Color.white.opacity(0.88)
     /// What cards on a backdrop are filled with.
     static let cardFill = Color.white.opacity(0.08)
-    /// TidyPaws' teal for words on Activity's backdrop or a card on it (4.5:1 or better); too light for Tidy Up's cards.
-    static let onBackdropAccent = Color(nsColor: hex(0x7FE5CB))
+    /// TidyPaws' teal for words on a backdrop or a card on it: 4.5:1 or better on every colour to choose from.
+    static let onBackdropAccent = Color(nsColor: hex(0x8FEBD3))
     /// Something that needs attention, on a backdrop or a dark note (5:1 or better); not on a card.
     static let onBackdropCaution = Color(nsColor: hex(0xFFD48A))
     /// The symbol beside something that needs putting right soon, on a backdrop or a card on it (3:1 or better). Never
