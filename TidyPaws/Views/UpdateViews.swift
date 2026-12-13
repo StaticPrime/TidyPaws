@@ -1,12 +1,13 @@
 import TidyPawsKit
 import SwiftUI
 
-/// Said across the top when there's a newer version of TidyPaws.
+/// Said across the top when there's a newer version of TidyPaws: found by TidyPaws Helper, or by the check as TidyPaws
+/// opened.
 struct UpdateBanner: View {
     let model: AppModel
 
     var body: some View {
-        if let version = model.snapshot?.updateAvailable {
+        if let version = model.snapshot?.updateAvailable ?? model.updater.found {
             HStack(spacing: 12) {
                 Image(systemName: "arrow.down.circle.fill").foregroundStyle(Theme.onBackdrop).font(.body.weight(.semibold))
                 Text("TidyPaws \(version) is available.").foregroundStyle(Theme.onBackdrop)

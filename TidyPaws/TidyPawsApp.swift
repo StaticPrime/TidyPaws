@@ -54,6 +54,7 @@ private struct SettingsMenuItem: View {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
+    private var opening: Opening?
 
     func applicationWillFinishLaunching(_: Notification) {
         if HelperRegistration.refreshIfAsked() { exit(0) }
@@ -61,13 +62,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if HelperRegistration.unregisterIfAsked() { exit(0) }
         if Snapshots.isWanted { return }
         #endif
+        // The splash screen and the update check come first; the window waits for them (see Opening).
+        model.beginOpening()
         model.start()
     }
 
     func applicationDidFinishLaunching(_: Notification) {
         #if DEBUG
         Snapshots.run()
+        if Snapshots.isWanted { return }
         #endif
+        let opening = Opening(model: model)
+        self.opening = opening
+        opening.start()
+    }
+
+    /// The Dock icon brings the window forward, but not while TidyPaws is still opening (or updating as it opens): the
+    /// window comes once it has.
+    func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool {
+        model.hasOpened
     }
 
     func application(_: NSApplication, open urls: [URL]) {

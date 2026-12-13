@@ -18,6 +18,7 @@ struct RootView: View {
             }
         }
         .background { SceneBackdrop(page: model.page) }
+        .background(HiddenUntilOpened(isOpen: model.hasOpened))
         .environment(\.colorScheme, .dark)
         .frame(minWidth: 1040, minHeight: 640)
         .tint(Theme.tint)
@@ -28,7 +29,9 @@ struct RootView: View {
         .sheet(isPresented: $model.confirmingSpaceTrash) { ConfirmSpaceTrashSheet(model: model) }
         .sheet(item: $model.confirmingCloud) { action in ConfirmCloudSheet(model: model, action: action) }
         .sheet(item: $model.confirmingSpeed) { action in ConfirmSpeedSheet(model: model, action: action) }
-        .sheet(isPresented: Binding(get: { model.updater.stage != .idle }, set: { if !$0 { model.updater.cancel() } })) {
+        // An update that began as TidyPaws opened shows in the splash screen instead.
+        .sheet(isPresented: Binding(get: { model.updater.stage != .idle && !model.updater.isOpeningUpdate },
+                                    set: { if !$0 { model.updater.cancel() } })) {
             UpdateSheet(updater: model.updater)
         }
         .alert("TidyPaws", isPresented: Binding(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {

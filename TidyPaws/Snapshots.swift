@@ -52,8 +52,11 @@ enum Snapshots {
                     if let tab = shot.settings { model.settingsTab = tab }
                     ToolsView.sampleFavorites = shot.favorites
                     let tools = shot.results.map(\.tool)
+                    if let stage = shot.splashUpdate { model.updater.showSample(stage) }
                     let view: AnyView = if shot.about {
                         AnyView(AboutView().background(Color.white).environment(\.colorScheme, .light))
+                    } else if shot.splash {
+                        AnyView(SplashView(updater: model.updater))
                     } else if shot.settings != nil {
                         AnyView(SettingsView(model: model))
                     } else if let action = shot.speedSheet {
@@ -76,11 +79,11 @@ enum Snapshots {
                     let width = UserDefaults.standard.double(forKey: "TPWidth")
                     let height = UserDefaults.standard.double(forKey: "TPHeight")
                     let isWindow = !(shot.confirm || shot.spaceSheet || shot.cloudSheet != nil
-                                     || shot.settings != nil)
+                                     || shot.settings != nil || shot.splash)
                     let size = isWindow && width > 0 && height > 0 ? NSSize(width: width, height: height) : shot.size
                     await draw(view, size: size,
                                plain: shot.confirm || shot.spaceSheet || shot.cloudSheet != nil
-                                   || shot.settings != nil,
+                                   || shot.settings != nil || shot.splash,
                                to: folder.appendingPathComponent("\(shot.name)\(suffix).png"))
                 }
             }
@@ -130,6 +133,9 @@ enum Snapshots {
         var favorites: String?
         /// The About window's contents, which stay light in Dark Mode.
         var about = false
+        /// The splash screen, and the update under way as TidyPaws opens that it shows, if any.
+        var splash = false
+        var splashUpdate: AppUpdater.Stage?
         /// HealthyPaws as Deep Clean shows it, and whether the two work together.
         var protection: Protection?
         var linked = false

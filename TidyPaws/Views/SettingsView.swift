@@ -49,6 +49,13 @@ private struct GeneralSettings: View {
                     .font(.callout)
                     .foregroundStyle(Theme.textSecondary)
             }
+            Section {
+                Toggle("Automatic Updates", isOn: Binding(get: { model.updater.automaticUpdates },
+                                                          set: { model.updater.setAutomaticUpdates($0) }))
+                Text("TidyPaws installs a new version as it opens. With this off, a banner says when one is available.")
+                    .font(.callout)
+                    .foregroundStyle(Theme.textSecondary)
+            }
             ScheduleSettings(model: model)
             Section {
                 LabeledContent("Full Disk Access") {

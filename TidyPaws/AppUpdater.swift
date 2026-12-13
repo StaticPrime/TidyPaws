@@ -5,8 +5,9 @@ import os
 
 import PuggleUpdate
 
-/// Downloads and installs a new version of TidyPaws when asked: from Update Now, from the banner in the window, or
-/// from Update in TidyPaws Helper's question. The Helper does the daily looking.
+/// Downloads and installs a new version of TidyPaws: when asked, from Update Now, from the banner in the window, or from
+/// Update in TidyPaws Helper's question; and as TidyPaws opens (`checkAsOpening`), with Automatic Updates on. The Helper
+/// does the daily looking.
 ///
 /// A copy not signed by its developer doesn't update itself. Debug builds use only the feed given with
 /// `-UpdateFeedURL <url>`.
@@ -35,12 +36,27 @@ final class AppUpdater {
     private(set) var stage = Stage.idle
     /// While macOS's installer may be changing the app, TidyPaws mustn't quit.
     var isInstalling: Bool { if case .installing = stage { true } else { false } }
+    /// Settings ▸ General ▸ Automatic Updates: on unless turned off. With it on, a newer version is installed as TidyPaws
+    /// opens.
+    private(set) var automaticUpdates = UserDefaults.standard.object(forKey: AppUpdater.automaticKey) as? Bool ?? true
+    /// The update under way began as TidyPaws opened: its progress shows in the splash screen, not over the window.
+    private(set) var isOpeningUpdate = false
+    /// A newer version the check as TidyPaws opened found and didn't install: the banner offers it.
+    private(set) var found: String?
+
+    @ObservationIgnored private var openingVersion: String?
+    /// Lets TidyPaws' window open once an update that began as it opened stops short of opening the new version.
+    @ObservationIgnored private var openingEnded: (@MainActor () -> Void)?
 
     @ObservationIgnored private var download: PackageDownload?
     @ObservationIgnored private var connection: NSXPCConnection?
     @ObservationIgnored private let log = Logger(subsystem: TidyIdentifiers.app, category: "Updates")
 
     private static let name = "TidyPaws"
+    private static let automaticKey = "AutomaticUpdates"
+    /// A version whose installation as TidyPaws opened was stopped, or failed: it isn't installed by itself again, and the
+    /// banner offers it instead, until a newer one comes out.
+    private static let declinedKey = "UpdateDeclinedVersion"
 
     private static var feed: (manifest: URL, trustedHosts: Set<String>)? {
         #if DEBUG
@@ -62,6 +78,67 @@ final class AppUpdater {
 
     func dismiss() {
         if case .notice = stage { stage = .idle }
+    }
+
+    #if DEBUG
+    /// For `-TPSnapshots`: an update under way as TidyPaws opens, as the splash screen shows it.
+    func showSample(_ stage: Stage) {
+        self.stage = stage
+        isOpeningUpdate = true
+    }
+    #endif
+
+    func setAutomaticUpdates(_ on: Bool) {
+        automaticUpdates = on
+        UserDefaults.standard.set(on, forKey: Self.automaticKey)
+    }
+
+    /// As TidyPaws opens: asks GitHub whether there's a newer version. With Automatic Updates on, opening waits for the
+    /// answer (`UpdatePolicy.checkTimeout` at most), and a newer version is downloaded and installed straight away, its
+    /// progress in the splash screen; otherwise the banner offers what's found. `open` lets the window open: at once when
+    /// opening doesn't wait (`waiting` false, a copy that doesn't update itself, Automatic Updates off), after the answer,
+    /// or once an update that began stops short of opening the new version.
+    func checkAsOpening(waiting: Bool, open: @escaping @MainActor () -> Void) {
+        guard let feed = Self.feed else { return open() }
+        let waits = waiting && UpdatePolicy.waitsForCheck(updatesItself: true, automatic: automaticUpdates)
+        if !waits { open() }
+        Task {
+            let update: AvailableUpdate?
+            do {
+                update = try await Self.newest(from: feed, timeout: UpdatePolicy.checkTimeout)
+            } catch {
+                log.info("No answer from GitHub as TidyPaws opened: \(error.localizedDescription, privacy: .public)")
+                update = nil
+            }
+            let declined = UserDefaults.standard.string(forKey: Self.declinedKey).flatMap(AppVersion.init)
+            let action = UpdatePolicy.action(for: update, automatic: automaticUpdates, declined: declined)
+            if waits, action == .install, stage == .idle, let update {
+                log.info("Installing version \(update.version.description, privacy: .public) as TidyPaws opens")
+                isOpeningUpdate = true
+                openingVersion = update.version.description
+                openingEnded = open
+                fetch(update)
+                return
+            }
+            if action != .none, let update { found = update.version.description }
+            if waits { open() }
+        }
+    }
+
+    /// An update that began as TidyPaws opened has stopped short of opening the new version: stopped, or failed (`declined`),
+    /// or installed but not opened. The window opens, saying what happened, and a version stopped or failed isn't
+    /// installed again by itself: the banner offers it.
+    private func endOpeningUpdate(declined: Bool) {
+        guard isOpeningUpdate else { return }
+        isOpeningUpdate = false
+        if declined, let openingVersion {
+            UserDefaults.standard.set(openingVersion, forKey: Self.declinedKey)
+            found = openingVersion
+        }
+        openingVersion = nil
+        let ended = openingEnded
+        openingEnded = nil
+        ended?()
     }
 
     /// Looks for the newest version, and installs it if it's newer than this one.
@@ -103,10 +180,13 @@ final class AppUpdater {
     }
 
     /// The version to install, if the feed has one newer than this.
-    private static func newest(from feed: (manifest: URL, trustedHosts: Set<String>)) async throws -> AvailableUpdate? {
+    private static func newest(from feed: (manifest: URL, trustedHosts: Set<String>), timeout: TimeInterval = 20) async throws
+        -> AvailableUpdate? {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
-        configuration.timeoutIntervalForRequest = 20
+        configuration.timeoutIntervalForRequest = timeout
+        configuration.timeoutIntervalForResource = timeout
+        configuration.waitsForConnectivity = false
         let (data, response) = try await URLSession(configuration: configuration).data(from: feed.manifest)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         let current = AppVersion(AppModel.version) ?? AppVersion("0")!
@@ -118,11 +198,15 @@ final class AppUpdater {
         download?.cancel()
         download = nil
         stage = .idle
+        endOpeningUpdate(declined: true)
     }
 
-    private func say(_ title: String, _ detail: String) {
+    /// Something to say, with OK. It ends an update that began as TidyPaws opened: `declined` unless the new version was
+    /// installed after all.
+    private func say(_ title: String, _ detail: String, declined: Bool = true) {
         log.info("\(title, privacy: .public): \(detail, privacy: .public)")
         stage = .notice(title: title, detail: detail)
+        endOpeningUpdate(declined: declined)
     }
 
     private func fetch(_ update: AvailableUpdate) {
@@ -195,6 +279,7 @@ final class AppUpdater {
             reopen(URL(fileURLWithPath: installed))
         } else if code == .cancelled {
             stage = .idle
+            endOpeningUpdate(declined: true)
         } else {
             say("TidyPaws couldn’t be updated", message ?? "The update couldn’t be installed.")
         }
@@ -209,7 +294,8 @@ final class AppUpdater {
             let problem = error?.localizedDescription
             Task { @MainActor in
                 guard let problem else { return NSApp.terminate(nil) }
-                self?.say("The new version is installed", "It couldn’t be opened just now (\(problem)). Open TidyPaws again to use it.")
+                self?.say("The new version is installed", "It couldn’t be opened just now (\(problem)). Open TidyPaws again to use it.",
+                          declined: false)
             }
         }
     }

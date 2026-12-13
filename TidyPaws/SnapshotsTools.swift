@@ -45,6 +45,9 @@ extension Snapshots {
             Shot(name: "settings-menubar", snapshot: tidied, size: settings, settings: .menuBar),
             Shot(name: "settings-general", snapshot: tidied, size: settings, settings: .general),
             Shot(name: "about", snapshot: tidied, size: NSSize(width: 320, height: 470), about: true),
+            Shot(name: "splash", snapshot: tidied, size: SplashWindowController.size, splash: true),
+            Shot(name: "splash-updating", snapshot: tidied, size: SplashWindowController.size, splash: true,
+                 splashUpdate: .downloading(version: "1.1.0", received: 9_400_000, size: 23_800_000)),
         ]
     }
 
