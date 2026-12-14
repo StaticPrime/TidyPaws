@@ -9,6 +9,7 @@
       "paths": [
         "~/Library/Developer/Xcode/DerivedData/*"
       ],
+      "search": "xcodeBuildFolders",
       "exclude": [
         "*.noindex",
         "SDKExplicitPrecompiledModules"
@@ -20,7 +21,7 @@
       "owners": [
         "com.apple.iphonesimulator"
       ],
-      "notes": "Each project’s folder (its name and a hash) is one item. Xcode also keeps caches it shares between projects here, such as ModuleCache.noindex, SymbolCache.noindex and SDKExplicitPrecompiledModules: Xcode caches takes those."
+      "notes": "Each project’s folder (its name and a hash) is one item. Xcode also keeps caches it shares between projects here, such as ModuleCache.noindex, SymbolCache.noindex and SDKExplicitPrecompiledModules: Xcode caches takes those. Build folders kept anywhere else are searched for: in the folder Xcode’s settings name instead (IDECustomDerivedDataLocation), and among your own files, where a project’s settings or xcodebuild -derivedDataPath put them. Only a folder holding nothing but what Xcode makes, with the info.plist naming its project, is one."
     },
     {
       "id": "xcode-caches",

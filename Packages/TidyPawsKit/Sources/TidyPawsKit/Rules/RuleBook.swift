@@ -109,6 +109,10 @@ public struct RuleBook: Sendable {
             if rule.condition != nil, rule.scope != .item || rule.removal == .command {
                 throw Problem("\(name) has a condition, so it has to take whole items")
             }
+            // What a search finds is checked as a whole, and is the person's own to remove.
+            if rule.search != nil, rule.scope != .item || rule.removal == .command || rule.needsAdmin {
+                throw Problem("\(name) searches, so it has to take whole items, without a command or an administrator")
+            }
             if let days = rule.olderThanDays, days < 1 { throw Problem("\(name) has an age under a day") }
             // What needs an administrator goes through tidypaws-admin, which removes only what its own list names.
             if rule.needsAdmin, !AdminAllowList.covers(rule) {

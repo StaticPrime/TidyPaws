@@ -23,7 +23,7 @@ enum HelperSelfTest {
                 // TidyPaws looking by itself first: that must change nothing.
                 let containers = Access.hasFullDiskAccess(home: environment.home)
                 let looked = RuleScanner(book: book, environment: environment, neverTouch: neverTouch,
-                                         readsAppContainers: containers).scan(tool)
+                                         readsAppContainers: containers, readsPersonalFolders: containers).scan(tool)
                 for (place, listed) in zip(places, before) {
                     let now = listing(place)
                     guard now != listed else { continue }
@@ -47,7 +47,8 @@ enum HelperSelfTest {
                 let asks = book.rules(for: tool).contains { $0.command != nil }
                 let results = asks ? RuleScanner(book: book, environment: environment, neverTouch: neverTouch,
                                                  tools: .onThisMac(environment: environment),
-                                                 readsAppContainers: containers).scan(tool) : looked
+                                                 readsAppContainers: containers,
+                                                 readsPersonalFolders: containers).scan(tool) : looked
                 let seconds = Date().timeIntervalSince(start)
                 print("\n\(tool.title): \(Sizes.text(results.bytes)) in \(results.itemCount) items, "
                     + "\(Sizes.text(results.selectedBytes)) ticked, in \(String(format: "%.1f", seconds)) s")

@@ -40,6 +40,16 @@ public struct Rule: Codable, Sendable, Equatable, Identifiable {
         case missingProgram
     }
 
+    /// Where else a rule's items are, found by looking rather than by path, for what can be kept anywhere. Each is
+    /// written in Swift (`RuleSearch.swift`), so a rule can only name one of these. What it finds is checked again just
+    /// before it goes, as a path is.
+    public enum Search: String, Codable, Sendable {
+        /// Xcode's build folders kept somewhere other than its usual place: in the folder Xcode's settings name instead,
+        /// or in project folders, where `xcodebuild -derivedDataPath` and a project's own settings put them. Only a
+        /// folder holding nothing but what Xcode makes, with the `info.plist` that names its project, is one.
+        case xcodeBuildFolders
+    }
+
     public enum Scope: String, Codable, Sendable {
         /// Each matched item goes, whole.
         case item
@@ -87,12 +97,14 @@ public struct Rule: Codable, Sendable, Equatable, Identifiable {
     public var command: OwnCleanup?
     /// What has to be true of each matched item, beyond where it is.
     public var condition: Condition?
+    /// Where else its items are, found by looking.
+    public var search: Search?
 
     public init(id: String, tool: Tool, title: String, description: String, paths: [String], exclude: [String] = [],
                 scope: Scope = .item, olderThanDays: Int? = nil, regenerable: Bool = false, autoSelect: Bool = false,
                 needsAdmin: Bool = false, removal: Removal = .trash, ownerFromName: Bool = false, owners: [String] = [],
                 notes: String? = nil, symbol: String? = nil, nameFrom: NameSource? = nil, app: String? = nil,
-                label: String? = nil, command: OwnCleanup? = nil, condition: Condition? = nil) {
+                label: String? = nil, command: OwnCleanup? = nil, condition: Condition? = nil, search: Search? = nil) {
         self.id = id
         self.tool = tool
         self.title = title
@@ -114,6 +126,7 @@ public struct Rule: Codable, Sendable, Equatable, Identifiable {
         self.label = label
         self.command = command
         self.condition = condition
+        self.search = search
     }
 
     /// Everything but the id, tool, title, description and paths may be left out, and then takes the careful choice:
@@ -140,7 +153,8 @@ public struct Rule: Codable, Sendable, Equatable, Identifiable {
                       app: container.decodeIfPresent(String.self, forKey: .app),
                       label: container.decodeIfPresent(String.self, forKey: .label),
                       command: container.decodeIfPresent(OwnCleanup.self, forKey: .command),
-                      condition: container.decodeIfPresent(Condition.self, forKey: .condition))
+                      condition: container.decodeIfPresent(Condition.self, forKey: .condition),
+                      search: container.decodeIfPresent(Search.self, forKey: .search))
     }
 
     /// What a matched item is called, for the rule's `exclude` and its owner: what the last wildcard of the pattern it

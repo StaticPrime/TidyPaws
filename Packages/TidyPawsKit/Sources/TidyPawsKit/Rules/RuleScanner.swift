@@ -18,11 +18,14 @@ public struct RuleScanner: Sendable {
     /// Whether to look inside other apps' containers. From macOS 15, an app without Full Disk Access that does is
     /// asked about, or the person warned, rather than simply told no, so without it TidyPaws says it couldn't look.
     public var readsAppContainers: Bool
+    /// Whether a rule's search looks in Desktop, Documents and Downloads, which macOS asks the person about unless
+    /// TidyPaws has Full Disk Access.
+    public var readsPersonalFolders: Bool
 
     public init(book: RuleBook, environment: PathEnvironment, neverTouch: NeverTouch, settings: TidySettings = TidySettings(),
                 isRunning: @escaping @Sendable (String) -> Bool = { _ in false },
                 appName: @escaping @Sendable (String) -> String? = { _ in nil }, measuresClones: Bool = true,
-                tools: DeveloperTools = .none, readsAppContainers: Bool = true) {
+                tools: DeveloperTools = .none, readsAppContainers: Bool = true, readsPersonalFolders: Bool = true) {
         self.book = book
         self.environment = environment
         self.neverTouch = neverTouch
@@ -32,6 +35,7 @@ public struct RuleScanner: Sendable {
         self.measuresClones = measuresClones
         self.tools = tools
         self.readsAppContainers = readsAppContainers
+        self.readsPersonalFolders = readsPersonalFolders
     }
 
     /// Runs every rule of `tool`. `progress` hears each place as it's measured, with the total found so far.
@@ -62,6 +66,21 @@ public struct RuleScanner: Sendable {
                 var closed: [String] = []
                 let paths = PathPattern.expand(pattern, in: environment, unreadable: &closed)
                 if !rule.needsAdmin { unreadable += closed }
+                for path in paths {
+                    if shouldStop() {
+                        stopped = true
+                        break rules
+                    }
+                    guard seen.insert(path).inserted,
+                          let item = measure(path, rule: rule, now: now, unreadable: &unreadable) else { continue }
+                    total += item.bytes
+                    progress(path, total)
+                    items.append(item)
+                }
+            }
+            if let search = rule.search, rule.command == nil {
+                progress(rule.title, total)
+                let paths = search.find(in: environment, personalFolders: readsPersonalFolders, shouldStop: shouldStop)
                 for path in paths {
                     if shouldStop() {
                         stopped = true
@@ -142,7 +161,12 @@ public struct RuleScanner: Sendable {
 
     /// What people call the item at `path`: the app's name for a folder named after it, or the name its rule reads.
     func displayName(_ path: String, rule: Rule) -> String {
-        let name = (path as NSString).lastPathComponent
+        var name = (path as NSString).lastPathComponent
+        // What a search found away from the rule's paths: its own name for it ("TidyPaws", not "DerivedData").
+        if let search = rule.search, let named = search.name(of: path),
+           !rule.paths.contains(where: { PathPattern.matches(path: path, pattern: $0, in: environment) }) {
+            name = named
+        }
         if let source = rule.nameFrom, !source.file.contains(".."),
            let list = NSDictionary(contentsOfFile: path + "/" + source.file),
            let named = list[source.key] as? String, !named.isEmpty {

@@ -23,7 +23,8 @@ or later.
     updates, and old iPhone and iPad backups (named after each device, and never ticked to begin with). The caches and
     logs macOS keeps for every account are offered too, never ticked, and macOS asks for an administrator's password
     once before they go.
-  - **Developer Junk:** Xcode's build files and caches, old device support files, Simulator caches and logs, the
+  - **Developer Junk:** Xcode's build files and caches (build files kept in a project's folder or a folder Xcode's
+    settings name too), old device support files, Simulator caches and logs, the
     caches of JetBrains editors and Visual Studio Code, and package caches of npm, Yarn, pnpm, pip, Poetry, CocoaPods,
     Swift packages, Cargo, Go and Gradle, and the Swift and Clang compilers' module cache. What a tool keeps in a way
     only it understands is removed by that tool: older simulator systems and simulators whose system is gone by

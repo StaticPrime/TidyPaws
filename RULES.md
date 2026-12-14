@@ -48,6 +48,7 @@ choice: the item isn't regenerable, isn't ticked to begin with, and goes to the 
 | `label` | What each item is called before its own name, for what belongs to a tool that isn't an app: with `"label": "Gradle"`, `~/.gradle/caches/modules-2` shows as "Gradle · modules-2". A rule with one path and no wildcards shows the label alone. |
 | `nameFrom` | `{ "file": "Info.plist", "key": "Device Name" }`: each item is named from a value in a property list inside it, for items whose names on disk mean nothing to people, such as iPhone backups. Without it, or when the value isn't there, the name on disk is used. |
 | `condition` | What has to be true of each matched item besides where it is, checked when scanning and again just before it goes: `brokenPropertyList`, a property list TidyPaws can read but that doesn't make sense; or `missingProgram`, a launch agent whose program, by its full path, is gone. Each is written in [`RuleCondition.swift`](Packages/TidyPawsKit/Sources/TidyPawsKit/Rules/RuleCondition.swift), and a rule with one takes whole items. |
+| `search` | Where else its items are, for what can be kept anywhere, found by looking rather than by path: `xcodeBuildFolders`, Xcode's build folders kept outside its usual place, in the folder Xcode's settings name instead or among the person's own files (never in Library, Applications or what's hidden), where a project's settings or `xcodebuild -derivedDataPath` put them. Only a folder holding nothing but what Xcode makes, with the `info.plist` naming its project, is one. What a search finds is checked again just before it goes. Each is written in [`RuleSearch.swift`](Packages/TidyPawsKit/Sources/TidyPawsKit/Rules/RuleSearch.swift), and a rule with one takes whole items itself. |
 | `notes` | Anything a reviewer of the rule should know: why something is excluded, where you checked what an item holds. |
 | `symbol` | The [SF Symbol](https://developer.apple.com/sf-symbols/) shown beside it in TidyPaws, such as `shippingbox.fill`. One available in macOS 14. |
 
@@ -177,6 +178,8 @@ none and removes nothing:
   one of TidyPaws' own clean-ups makes the rules file unreadable.
 - A rule with a `condition` takes whole items, and a `condition` that isn't one of TidyPaws' own makes the rules
   file unreadable.
+- A rule with a `search` takes whole items, without a `command` or an administrator, and a `search` that isn't one
+  of TidyPaws' own makes the rules file unreadable.
 - A rule that moves things to the Trash takes whole items. To empty a folder into the Trash, name what's in it with
   `/*`, so each item can be put back.
 - A rule that erases is never ticked to begin with, takes whole items, and names only what's directly in the person's

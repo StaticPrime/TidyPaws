@@ -146,6 +146,7 @@ public struct RuleCleaner: Sendable {
         if let reason = scanner.neverTouch.reason(for: item.path) { return reason }
         let name = rule.name(of: item.path, in: scanner.environment)
         let matched = rule.paths.contains { PathPattern.matches(path: item.path, pattern: $0, in: scanner.environment) }
+            || rule.search?.accepts(item.path, in: scanner.environment) == true
         guard matched, !rule.excludes(name: name), !ProtectedApps.protects(name),
               rule.condition?.holds(at: item.path) ?? true else { return Self.ruleReason }
         if scanner.settings.isIgnored(item.path) { return Self.ignoredReason }

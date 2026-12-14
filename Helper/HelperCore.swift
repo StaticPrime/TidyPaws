@@ -379,10 +379,12 @@ final class HelperCore {
             if let id = app.bundleIdentifier { running[id] = app.localizedName ?? id }
         }
         let open = running
+        // Without Full Disk Access, macOS would ask the person about both.
+        let full = Access.hasFullDiskAccess(home: environment.home)
         return RuleScanner(book: book, environment: environment, neverTouch: neverTouch, settings: settings,
                            isRunning: { open[$0] != nil }, appName: { open[$0] ?? Self.installedName($0) },
                            tools: .onThisMac(environment: environment),
-                           readsAppContainers: Access.hasFullDiskAccess(home: environment.home))
+                           readsAppContainers: full, readsPersonalFolders: full)
     }
 
     /// An installed app's name, from Launch Services.
