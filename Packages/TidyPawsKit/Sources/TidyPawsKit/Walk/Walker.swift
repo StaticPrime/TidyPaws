@@ -79,7 +79,7 @@ public struct Walker: Sendable {
 
     /// Whether to stay on the volume the walk starts on.
     public var staysOnVolume: Bool
-    /// Also visits each folder after everything in it, with `isLeaving` set: what removing a folder's contents needs.
+    /// Also visits each folder after everything in it, with `isLeaving` set.
     public var visitsFoldersAfter: Bool
 
     public init(staysOnVolume: Bool = true, visitsFoldersAfter: Bool = false) {

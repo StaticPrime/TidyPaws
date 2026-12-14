@@ -86,6 +86,29 @@ struct RemovalTests {
         #expect(fixture.exists("Documents/precious"))
     }
 
+    @Test("A folder swapped for a link partway through takes nothing from where the link points")
+    func swappedForLink() throws {
+        let fixture = try Fixture()
+        try fixture.file("Documents/precious")
+        try fixture.file("Library/Caches/com.x/sub/precious")
+        let sub = fixture.path("Library/Caches/com.x/sub")
+        var visits = 0
+        // As the file inside is reached (the top, then sub, then it), sub becomes a link to Documents, as someone
+        // racing a clean-up run as root might make it.
+        let outcome = fixture.remover().remove(request(fixture, "Library/Caches/com.x"), shouldStop: {
+            visits += 1
+            if visits == 3 {
+                rename(sub, sub + "-moved")
+                symlink(fixture.path("Documents"), sub)
+            }
+            return false
+        })
+        #expect(visits >= 3)
+        #expect(fixture.exists("Documents/precious"))
+        #expect(!fixture.exists("Library/Caches/com.x/sub-moved/precious"))
+        #expect(outcome.removedFiles == 1)
+    }
+
     @Test("Locked files stay, and say so")
     func locked() throws {
         let fixture = try Fixture()

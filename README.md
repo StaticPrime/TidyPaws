@@ -3,7 +3,9 @@
 A free, open-source cleanup app for the Mac, from PuggleSoft. It finds the files your Mac doesn't need, such as caches,
 old logs and what apps leave behind, and removes them safely.
 
-TidyPaws is in early development and has no release yet. It needs a Mac with Apple silicon and macOS 14 or later.
+[Download TidyPaws](https://github.com/StaticPrime/TidyPaws/releases/latest/download/TidyPaws.pkg), or read about it
+at [pugglesoft.com](https://pugglesoft.com/tidypaws.html). It's free, and needs a Mac with Apple silicon and macOS 14
+or later.
 
 ## What it does
 

@@ -167,50 +167,135 @@ public struct Remover: Sendable {
 
     /// Deletes the item, or what's in it, one file at a time, from the deepest up.
     private func delete(_ top: Walker.Item, _ request: Request, into outcome: inout Outcome, shouldStop: () -> Bool) {
-        var tally = SpaceTally()
-        var locked = 0, failed = 0
-        var failure: Int32 = 0
-        let takesFolder = request.scope == .item
-        Walker(staysOnVolume: true, visitsFoldersAfter: true).walk(top.path) { item in
-            if shouldStop() { return .stop }
-            // Nothing on another volume, and nothing at all if the top isn't what it was a moment ago.
-            guard item.device == top.device else { return .skipInside }
-            if item.depth == 0, item.inode != top.inode || item.kind == .link { return .stop }
-            if item.isLeaving {
-                // A folder, once everything in it has been seen: it goes if that left it empty, unless the rule keeps it.
-                guard item.depth > 0 || takesFolder, !item.isProtected, !item.isDataless else { return .goOn }
-                if rmdir(item.path) != 0, errno != ENOTEMPTY, errno != EEXIST, errno != ENOENT {
-                    failed += 1
-                    failure = errno
-                }
-                return .goOn
-            }
-            if item.isProtected {
-                locked += 1
-                return .skipInside
-            }
-            // What's only in iCloud stays: deleting it here would delete it everywhere.
-            if item.isDataless || item.kind == .folder { return .goOn }
-            if let cutoff = request.cutoff, item.modified >= cutoff { return .goOn }
-            let unshared = measuresClones && item.kind == .file && item.allocated > 0 ? Sizes.privateSize(of: item.path) : nil
-            if unlink(item.path) == 0 {
-                tally.add(item, privateSize: unshared)
-            } else if errno != ENOENT {
-                failed += 1
-                failure = errno
-            }
-            return .goOn
+        var deletion = Deletion(top: top, cutoff: request.cutoff, measuresClones: measuresClones)
+        // Opened for search only: like removing by path, it needs no permission to list the folder the item is in.
+        let parent = open((top.path as NSString).deletingLastPathComponent, O_SEARCH | O_CLOEXEC)
+        if parent >= 0 {
+            _ = deletion.visit((top.path as NSString).lastPathComponent, in: parent, path: top.path, depth: 0,
+                               takesFolder: request.scope == .item, shouldStop: shouldStop)
+            close(parent)
+        } else if errno != ENOENT {
+            deletion.fail(errno)
         }
-        outcome.freed += tally.bytes
-        outcome.removedFiles += tally.files
-        if locked > 0 {
-            outcome.skipped.append(Skip(path: top.path, reason: "\(Self.count(locked, "locked item")) stayed."))
+        outcome.freed += deletion.tally.bytes
+        outcome.removedFiles += deletion.tally.files
+        if deletion.locked > 0 {
+            outcome.skipped.append(Skip(path: top.path, reason: "\(Self.count(deletion.locked, "locked item")) stayed."))
         }
-        if failed > 0 {
-            let why = failure == 0 ? "" : " (\(String(cString: strerror(failure))))"
-            outcome.skipped.append(Skip(path: top.path, reason: "\(Self.count(failed, "item")) couldn’t be removed\(why)."))
+        if deletion.failed > 0 {
+            let why = deletion.failure == 0 ? "" : " (\(String(cString: strerror(deletion.failure))))"
+            outcome.skipped.append(Skip(path: top.path,
+                                        reason: "\(Self.count(deletion.failed, "item")) couldn’t be removed\(why)."))
         }
     }
 
     static func count(_ number: Int, _ noun: String) -> String { "\(number) \(noun)\(number == 1 ? "" : "s")" }
+}
+
+/// One deletion, folder by folder. Each folder is opened from the one it's in, never through a link, and checked to be
+/// the folder just looked at; each name is removed from the folder that was opened. So nothing is reached by its full
+/// path, and swapping a folder for a link partway through, as someone racing a clean-up run as root might, can't send
+/// a removal anywhere else.
+private struct Deletion {
+    let top: Walker.Item
+    let cutoff: Date?
+    let measuresClones: Bool
+    var tally = SpaceTally()
+    var locked = 0
+    var failed = 0
+    var failure: Int32 = 0
+
+    mutating func fail(_ error: Int32) {
+        failed += 1
+        failure = error
+    }
+
+    /// Deletes what's named `name` in `folder`, and everything in it. False once it should stop altogether.
+    mutating func visit(_ name: String, in folder: Int32, path: String, depth: Int, takesFolder: Bool,
+                        shouldStop: () -> Bool) -> Bool {
+        if shouldStop() { return false }
+        var info = stat()
+        guard fstatat(folder, name, &info, AT_SYMLINK_NOFOLLOW) == 0 else {
+            if errno != ENOENT { fail(errno) }
+            return true
+        }
+        let item = Walker.Item(path: path, info: info, depth: depth)
+        // Nothing on another volume, and nothing at all if the top isn't what it was a moment ago.
+        guard item.device == top.device else { return true }
+        if depth == 0, item.inode != top.inode || item.kind == .link { return false }
+        if item.isProtected {
+            locked += 1
+            return true
+        }
+        // What's only in iCloud stays: deleting it here would delete it everywhere.
+        if item.isDataless { return true }
+        if item.kind == .folder {
+            return empty(item, named: name, in: folder, takesFolder: depth > 0 || takesFolder, shouldStop: shouldStop)
+        }
+        if let cutoff, item.modified >= cutoff { return true }
+        let unshared = measuresClones && item.kind == .file && item.allocated > 0
+            ? Sizes.privateSize(named: name, in: folder) : nil
+        // A link goes itself: unlinkat never follows one.
+        if unlinkat(folder, name, 0) == 0 {
+            tally.add(item, privateSize: unshared)
+        } else if errno != ENOENT {
+            fail(errno)
+        }
+        return true
+    }
+
+    /// Deletes what's in a folder, then the folder if that left it empty and it's to go.
+    private mutating func empty(_ item: Walker.Item, named name: String, in folder: Int32, takesFolder: Bool,
+                                shouldStop: () -> Bool) -> Bool {
+        let inside = openat(folder, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+        guard inside >= 0 else {
+            if errno != ENOENT { fail(errno) }
+            return true
+        }
+        var opened = stat()
+        // Something else put in its place since it was looked at is left alone.
+        guard fstat(inside, &opened) == 0, opened.st_dev == item.device, opened.st_ino == item.inode else {
+            close(inside)
+            return true
+        }
+        guard let children = Self.names(in: inside) else {
+            fail(errno)
+            close(inside)
+            return true
+        }
+        for child in children {
+            guard visit(child, in: inside, path: item.path + "/" + child, depth: item.depth + 1, takesFolder: true,
+                        shouldStop: shouldStop) else {
+                close(inside)
+                return false
+            }
+        }
+        close(inside)
+        guard takesFolder else { return true }
+        if unlinkat(folder, name, AT_REMOVEDIR) != 0, errno != ENOTEMPTY, errno != EEXIST, errno != ENOENT {
+            fail(errno)
+        }
+        return true
+    }
+
+    /// The names in an open folder, read whole before any of them goes; nil if it can't be read.
+    private static func names(in folder: Int32) -> [String]? {
+        let copy = dup(folder)
+        guard copy >= 0 else { return nil }
+        guard let stream = fdopendir(copy) else {
+            let error = errno
+            close(copy)
+            errno = error
+            return nil
+        }
+        defer { closedir(stream) }
+        var names: [String] = []
+        while let entry = readdir(stream) {
+            let name = withUnsafeBytes(of: entry.pointee.d_name) { raw in
+                String(decoding: raw.prefix(Int(entry.pointee.d_namlen)), as: UTF8.self)
+            }
+            if name != ".", name != ".." { names.append(name) }
+        }
+        return names
+    }
 }

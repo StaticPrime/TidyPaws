@@ -285,11 +285,12 @@ struct ReviewView: View {
             if tool == .duplicates, !model.chosenItems(.duplicates).isEmpty {
                 Button("Keep Both, Free the Space") { model.confirm([.duplicates], sharingSpace: true) }
                     .controlSize(.large)
+                    .disabled(model.snapshot?.work != nil)
                     .help("Keep every copy, and have the ticked ones share their bytes with the copy that stays")
             }
             PawButton(Words.cleaning(tools, bytes), look: .teal) { model.confirm(tools) }
                 .keyboardShortcut(searching ? nil : .defaultAction)
-                .disabled(count == 0)
+                .disabled(count == 0 || model.snapshot?.work != nil)
         }
         .padding(.horizontal, 18)
         .frame(height: 64)

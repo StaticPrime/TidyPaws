@@ -238,8 +238,6 @@ private struct CloudFiles: View {
 
     var body: some View {
         let provider = report.provider
-        let chosen = model.cloudChosenFiles
-        let bytes = chosen.reduce(0) { $0 + $1.bytes }
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Largest Files on This Mac").font(.title3.weight(.semibold))

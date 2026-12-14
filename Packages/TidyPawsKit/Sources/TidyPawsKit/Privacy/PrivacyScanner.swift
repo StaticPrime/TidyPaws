@@ -249,9 +249,10 @@ public struct PrivacyScanner: Sendable {
         case .safariDownloads:
             return list.items([safari + "/Downloads.plist"])
         case .safariCookies:
+            // Other apps keep their own cookies beside Safari's in ~/Library/Cookies, named for the app: those stay.
             let shared = home + "/Library/Cookies"
             return inContainer.children(of: container + "/Cookies", filesOnly: true) { $0.hasSuffix(".binarycookies") }
-                + Targets(root: shared).children(of: shared, filesOnly: true) { $0.hasSuffix(".binarycookies") }
+                + Targets(root: shared).children(of: shared, filesOnly: true) { Self.isSafariCookies($0) }
         case .safariCache:
             let caches = home + "/Library/Caches"
             return Targets(root: caches).contents(caches + "/com.apple.Safari")
@@ -271,6 +272,12 @@ public struct PrivacyScanner: Sendable {
         default:
             return []
         }
+    }
+
+    /// Safari's own cookie files in ~/Library/Cookies, from before it kept them in its container: the shared store, and
+    /// those named for Safari. Every other app's file there signs it in somewhere.
+    static func isSafariCookies(_ name: String) -> Bool {
+        name == "Cookies.binarycookies" || (name.hasPrefix("com.apple.Safari") && name.hasSuffix(".binarycookies"))
     }
 
     static let recentLists: Set<String> = ["com.apple.LSSharedFileList.RecentApplications",

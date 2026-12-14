@@ -259,6 +259,9 @@ final class PrivacyHome {
             keep(try fixture.file(safari + "/" + name, bytes: 2048))
         }
         try fixture.file(container + "/Cookies/Cookies.binarycookies", bytes: 4096)
+        // Safari's from before its container, beside another app's, which signs that app in and stays.
+        try fixture.file(home + "/Library/Cookies/Cookies.binarycookies", bytes: 4096)
+        keep(try fixture.file(home + "/Library/Cookies/com.example.Mailer.binarycookies", bytes: 2048))
         try fixture.file(home + "/Library/Caches/com.apple.Safari/Cache.db", bytes: 8192)
     }
 
@@ -394,7 +397,8 @@ struct PrivacyScanTests {
 
         #expect(finds.find(.safariHistory)?.rows == 3)
         #expect(finds.find(.safariDownloads)?.rows == 2)
-        #expect(finds.find(.safariCookies)?.paths == [place.container + "/Cookies/Cookies.binarycookies"])
+        #expect(Set(finds.find(.safariCookies)?.paths ?? [])
+            == [place.container + "/Cookies/Cookies.binarycookies", place.home + "/Library/Cookies/Cookies.binarycookies"])
         #expect(finds.find(.safariSavedState)?.paths
             == [place.home + "/Library/Saved Application State/com.apple.Safari.savedState"])
 
@@ -489,6 +493,7 @@ struct PrivacyCleanTests {
         // Safari, and macOS.
         #expect(Walker.Item.at(place.safari + "/History.db") == nil && Walker.Item.at(place.safari + "/Downloads.plist") == nil)
         #expect(Walker.Item.at(place.container + "/Cookies/Cookies.binarycookies") == nil)
+        #expect(Walker.Item.at(place.home + "/Library/Cookies/Cookies.binarycookies") == nil)
         #expect(PrivacyDisk.names(in: place.lists) == ["com.apple.LSSharedFileList.ApplicationRecentDocuments"]
             + ["FavoriteItems.sfl3", "FavoriteVolumes.sfl3", "ProjectsItems.sfl3"].map { "com.apple.LSSharedFileList." + $0 })
         #expect(try count(place.quarantine, "LSQuarantineEvent") == 0 && !lingers("b.zip", in: place.quarantine))

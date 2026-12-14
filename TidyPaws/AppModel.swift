@@ -232,11 +232,18 @@ final class AppModel {
     init() {
         connection.onSnapshot = { [weak self] in self?.take($0) }
         connection.onLost = { [weak self] in self?.connect(after: .seconds(1)) }
+        updater.helperIsWorking = { [weak self] in await self?.isHelperWorking() ?? false }
     }
 
     var settings: TidySettings {
         get { snapshot?.settings ?? TidySettings() }
         set {
+            // Settings are saved whole: before the Helper has said what's saved, a change would save the defaults over
+            // them, Ignore List and schedule included.
+            guard snapshot != nil else {
+                problem = "TidyPaws Helper hasn’t answered yet, so that wasn’t saved. Try again in a moment."
+                return
+            }
             snapshot?.settings = newValue
             perform(.change(newValue))
         }
@@ -278,6 +285,13 @@ final class AppModel {
                 wait = .seconds(3)
             }
         }
+    }
+
+    /// Whether the Helper is in the middle of something, asked afresh for the updater: installing closes it. What it last
+    /// said, if it doesn't answer. The answer isn't taken as the window's, which waits for `connect`.
+    func isHelperWorking() async -> Bool {
+        guard !leaving, let fresh = await connection.send(.watch)?.snapshot else { return snapshot?.work != nil }
+        return fresh.work != nil
     }
 
     /// Asks again how things stand, as the window comes forward: Full Disk Access may have been given meanwhile.
@@ -659,7 +673,9 @@ final class AppModel {
         guard !choices.isEmpty else { return }
         reviewing = nil
         Task {
-            await send(.clean(choices))
+            // Only a clean-up that happened clears the ticks: one the Helper refused, busy say, keeps them as they were,
+            // and the scan stays to clean from.
+            guard await send(.clean(choices))?.cleaned != nil else { return }
             for choice in choices {
                 results[choice.tool] = nil
                 chosen[choice.tool] = nil

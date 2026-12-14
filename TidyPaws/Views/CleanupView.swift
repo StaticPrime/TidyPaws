@@ -643,6 +643,7 @@ struct ConfirmCleanSheet: View {
                 Button("Clear") { model.clean(cleanUp) }
                     .glassButton(prominent: true)
                     .keyboardShortcut(.defaultAction)
+                    .disabled(model.snapshot?.work != nil)
             }
         }
         .labelStyle(SheetLineStyle())
@@ -682,6 +683,7 @@ struct ConfirmCleanSheet: View {
                 Button("Free the Space") { model.clean(cleanUp) }
                     .glassButton(prominent: true)
                     .keyboardShortcut(.defaultAction)
+                    .disabled(model.snapshot?.work != nil)
             }
         }
         .labelStyle(SheetLineStyle())
@@ -747,6 +749,7 @@ struct ConfirmCleanSheet: View {
                 Button(verb) { model.clean(cleanUp) }
                     .glassButton(prominent: true)
                     .keyboardShortcut(.defaultAction)
+                    .disabled(model.snapshot?.work != nil)
             }
         }
         .labelStyle(SheetLineStyle())

@@ -6,14 +6,23 @@ public enum Sizes {
     /// shares its blocks with the original (a clone), so removing either frees next to nothing. Nil where the volume
     /// can't say (not APFS), or for anything but a file.
     public static func privateSize(of path: String) -> Int64? {
+        privateSize { request, buffer, options in getattrlist(path, &request, buffer.baseAddress, buffer.count, options) }
+    }
+
+    /// The same for the file of this name in an open folder, whatever path now leads there.
+    static func privateSize(named name: String, in folder: Int32) -> Int64? {
+        privateSize { request, buffer, options in
+            getattrlistat(folder, name, &request, buffer.baseAddress, buffer.count, UInt(options))
+        }
+    }
+
+    private static func privateSize(_ ask: (inout attrlist, UnsafeMutableRawBufferPointer, UInt32) -> Int32) -> Int64? {
         var request = attrlist()
         request.bitmapcount = u_short(ATTR_BIT_MAP_COUNT)
         request.forkattr = attrgroup_t(ATTR_CMNEXT_PRIVATESIZE)
         var buffer = [UInt8](repeating: 0, count: 32)
         let options = UInt32(FSOPT_ATTR_CMN_EXTENDED) | UInt32(FSOPT_NOFOLLOW)
-        let status = buffer.withUnsafeMutableBytes { raw in
-            getattrlist(path, &request, raw.baseAddress, raw.count, options)
-        }
+        let status = buffer.withUnsafeMutableBytes { raw in ask(&request, raw, options) }
         guard status == 0 else { return nil }
         return buffer.withUnsafeBytes { raw -> Int64? in
             // The answer's length, then the attribute, packed on a 4-byte boundary.

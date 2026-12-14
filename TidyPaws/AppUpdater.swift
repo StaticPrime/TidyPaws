@@ -44,6 +44,10 @@ final class AppUpdater {
     /// A newer version the check as TidyPaws opened found and didn't install: the banner offers it.
     private(set) var found: String?
 
+    /// Whether TidyPaws Helper is in the middle of something, asked afresh. Installing closes the Helper (the installer
+    /// registers it again), so nothing is installed while it's cleaning or scanning.
+    @ObservationIgnored var helperIsWorking: @MainActor () async -> Bool = { false }
+
     @ObservationIgnored private var openingVersion: String?
     /// Lets TidyPaws' window open once an update that began as it opened stops short of opening the new version.
     @ObservationIgnored private var openingEnded: (@MainActor () -> Void)?
@@ -95,7 +99,7 @@ final class AppUpdater {
 
     /// As TidyPaws opens: asks GitHub whether there's a newer version. With Automatic Updates on, opening waits for the
     /// answer (`UpdatePolicy.checkTimeout` at most), and a newer version is downloaded and installed straight away, its
-    /// progress in the splash screen; otherwise the banner offers what's found. `open` lets the window open: at once when
+    /// progress in the splash screen, unless TidyPaws Helper is busy; otherwise the banner offers what's found. `open` lets the window open: at once when
     /// opening doesn't wait (`waiting` false, a copy that doesn't update itself, Automatic Updates off), after the answer,
     /// or once an update that began stops short of opening the new version.
     func checkAsOpening(waiting: Bool, open: @escaping @MainActor () -> Void) {
@@ -112,7 +116,10 @@ final class AppUpdater {
             }
             let declined = UserDefaults.standard.string(forKey: Self.declinedKey).flatMap(AppVersion.init)
             let action = UpdatePolicy.action(for: update, automatic: automaticUpdates, declined: declined)
-            if waits, action == .install, stage == .idle, let update {
+            // The Helper busy cleaning: the banner offers the update instead, and it installs by itself next time.
+            var busy = false
+            if waits, action == .install, update != nil { busy = await helperIsWorking() }
+            if waits, action == .install, !busy, stage == .idle, let update {
                 log.info("Installing version \(update.version.description, privacy: .public) as TidyPaws opens")
                 isOpeningUpdate = true
                 openingVersion = update.version.description
@@ -157,6 +164,8 @@ final class AppUpdater {
                     say("TidyPaws is up to date", "You have the newest version, \(AppModel.version).")
                     return
                 }
+                guard await !helperIsWorking() else { return sayBusy() }
+                guard stage == .checking else { return }
                 fetch(update)
             } catch {
                 guard stage == .checking else { return }
@@ -222,12 +231,32 @@ final class AppUpdater {
             guard let self, case .downloading = stage else { return }
             self.download = nil
             switch result {
-            case let .success(file): hand(file, version: version)
+            case let .success(file): handWhenFree(file, version: version)
             case let .failure(error): say("TidyPaws couldn’t download the update", error.localizedDescription)
             }
         })
         self.download = download
         download.start()
+    }
+
+    /// Hands the package to the installer, unless the Helper has started something while it downloaded: installing
+    /// would close it partway.
+    private func handWhenFree(_ file: URL, version: String) {
+        Task {
+            let busy = await helperIsWorking()
+            guard case .downloading = stage else { return }
+            if busy {
+                if isOpeningUpdate { found = version }
+                sayBusy()
+            } else {
+                hand(file, version: version)
+            }
+        }
+    }
+
+    /// The Helper is busy: nothing is installed, and an update that began as TidyPaws opened isn't taken as declined.
+    private func sayBusy() {
+        say("TidyPaws can’t update just now", "It’s busy with something else. Try again once it’s done.", declined: false)
     }
 
     /// Gives the package to the update installer, which checks its signature and asks for an administrator's password.
